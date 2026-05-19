@@ -1,0 +1,51 @@
+{
+  "phase": 47,
+  "name": "Multi-Source Collection Expansion",
+  "status": "done",
+  "last_updated_utc": "2026-05-19T13:30:00Z",
+  "owner": "copilot",
+  "acceptance": {
+    "provider_catalog_phase_mapping": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/data/sources/provider_catalog.py",
+        "tests/unit/test_phase_47_provider_catalog.py"
+      ]
+    },
+    "provider_capability_api": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/providers.py",
+        "services/api/main.py"
+      ]
+    },
+    "admin_capability_endpoint_auth_roles": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/providers.py",
+        "market_ai/data/sources/provider_catalog.py",
+        "tests/unit/test_phase_47_provider_catalog.py"
+      ]
+    },
+    "provider_source_clients_expansion": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/data/sources/source_router.py",
+        "market_ai/data/sources/finnhub_client.py",
+        "market_ai/data/sources/twelvedata_client.py",
+        "market_ai/data/sources/polygon_client.py",
+        "market_ai/data/sources/tiingo_client.py",
+        "market_ai/data/sources/eodhd_client.py",
+        "market_ai/data/sources/rate_limit_manager.py",
+        "tests/unit/test_source_router_contract.py"
+      ]
+    },
+    "full_gate_artifact": {
+      "status": "implemented",
+      "evidence": [
+        "scripts/phase_47_full_gate.py",
+        "docs/phases/artifacts/phase_47_full_gate_20260519_044743.md"
+      ]
+    }
+  }
+}

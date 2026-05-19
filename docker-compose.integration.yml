@@ -1,0 +1,107 @@
+version: "3.9"
+
+networks:
+  integration-network:
+    driver: bridge
+
+volumes:
+  integration_postgres_data:
+  integration_redis_data:
+  integration_minio_data:
+
+x-test-env: &test-env
+  APP_ENV: testing
+  POSTGRES_USER: stockai_test
+  POSTGRES_PASSWORD: stockai_test
+  POSTGRES_DB: stockai_test
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  MINIO_ENDPOINT: minio:9000
+  MINIO_ACCESS_KEY: minio_test
+  MINIO_SECRET_KEY: minio_test_secret
+  MINIO_BUCKET: stockai-test-artifacts
+  SECRET_KEY: integration_test_secret_key
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      <<: *test-env
+      POSTGRES_USER: stockai_test
+      POSTGRES_PASSWORD: stockai_test
+      POSTGRES_DB: stockai_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockai_test -d stockai_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - integration_postgres_data:/var/lib/postgresql/data
+    networks:
+      - integration-network
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - integration_redis_data:/data
+    networks:
+      - integration-network
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio_test
+      MINIO_ROOT_PASSWORD: minio_test_secret
+    volumes:
+      - integration_minio_data:/data
+    networks:
+      - integration-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: *test-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    networks:
+      - integration-network
+
+  integration-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: *test-env
+      LIVE_INTEGRATION_TESTS: "1"
+      STOCKAI_API_BASE: http://api:8000
+    depends_on:
+      api:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    command: >
+      sh -c "alembic upgrade head &&
+             python scripts/seed_assets.py &&
+             python -m pytest tests/integration_live -q"
+    networks:
+      - integration-network
+

@@ -1,0 +1,33 @@
+d:\Stock Market\.env
+*.pyc
+__pycache__/
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Model artifacts (stored in MinIO)
+*.pkl
+*.joblib
+*.pt
+*.ckpt
+
+# Data cache
+data/cache/
+data/raw/
+data/processed/
+
+# MLflow local tracking (use MLflow service instead)
+mlruns/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

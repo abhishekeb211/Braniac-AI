@@ -1,0 +1,69 @@
+flowchart LR
+  subgraph ingestion[Ingestion and quality]
+    assets[assets]
+    ohlcv[ohlcv_bars\nTimescale hypertable]
+    audit[data_source_audit]
+    dq[data_quality_checks]
+    corp[corporate_actions]
+  end
+
+  subgraph analytics[Analytics and research]
+    features[features]
+    indicators[technical_indicators\nTimescale hypertable]
+    patterns[pattern_events\nTimescale hypertable]
+    setups[trading_setups]
+    backruns[backtest_runs]
+    backtrades[backtest_trades]
+    news[news_events]
+    impacts[event_impacts]
+    annotations[chart_annotations]
+    predictions[predictions]
+    signals[signals]
+  end
+
+  subgraph governance[Governance and operations]
+    users[users]
+    approvals[human_approvals]
+    modelreg[model_registry]
+    reports[reports]
+    auditlogs[audit_logs]
+    rules[automation_rules]
+    bots[bots]
+    botlogs[bot_logs]
+    paper[paper_trades]
+  end
+
+  subgraph external_storage[External stores]
+    redis[(Redis\nCelery and task state)]
+    minio[(MinIO\nreports, backups, artifacts)]
+    mlflow[(MLflow\nmodel runs)]
+    sqlite[(stockai_training.db\nOffline training cache)]
+  end
+
+  assets --> ohlcv
+  assets --> audit
+  assets --> dq
+  assets --> corp
+  ohlcv --> features
+  ohlcv --> indicators
+  indicators --> patterns
+  patterns --> setups
+  setups --> backruns
+  backruns --> backtrades
+  news --> impacts
+  features --> predictions
+  indicators --> signals
+  patterns --> signals
+  setups --> signals
+  news --> signals
+  predictions --> signals
+  users --> auditlogs
+  users --> approvals
+  modelreg --> auditlogs
+  reports --> minio
+  modelreg --> mlflow
+  bots --> botlogs
+  bots --> paper
+  signals --> paper
+  redis --> bots
+  sqlite --> modelreg

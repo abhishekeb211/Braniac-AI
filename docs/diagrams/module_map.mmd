@@ -1,0 +1,65 @@
+flowchart TB
+  frontend[services/frontend\nDashboard and charts]
+  api[services/api\nFastAPI routers]
+  worker[services/worker\nCelery app and tasks]
+  scripts[scripts\nCLI operations]
+
+  subgraph core[market_ai package]
+    settings[config/settings.py\nEnvironment and safety]
+    db[db\nORM and sessions]
+    assets[data/assets\nRegistry and calendars]
+    sources[data/sources\nProvider clients and router]
+    quality[data/quality\nOHLCV and live gates]
+    actions[data/actions\nBackfill and corporate actions]
+    features[features\nIndicators and patterns]
+    strategies[strategies/playbooks\nSetups and news integration]
+    risk[risk\nRRR, sizing, profiles]
+    backtesting[backtesting\nCosts and validation]
+    news[news/sentiment\nRSS, classifier, event impact]
+    signals[signals\nScoring, rejection, evidence]
+    agents[agents\nDecision and context agents]
+    models[models\nML families and stacking]
+    automation[automation\nRules and bots]
+    reporting[reporting/reports\nReport generation]
+    monitoring[monitoring\nDrift checks]
+    security[security\nAuth, audit, SSRF]
+    notifications[notifications\nTelegram and webhooks]
+  end
+
+  frontend --> api
+  api --> settings
+  api --> db
+  api --> assets
+  api --> sources
+  api --> quality
+  api --> features
+  api --> strategies
+  api --> risk
+  api --> backtesting
+  api --> news
+  api --> signals
+  api --> agents
+  api --> models
+  api --> automation
+  api --> reporting
+  api --> security
+
+  worker --> settings
+  worker --> db
+  worker --> actions
+  worker --> sources
+  worker --> quality
+  worker --> features
+  worker --> strategies
+  worker --> signals
+  worker --> models
+  worker --> automation
+  worker --> reporting
+  worker --> monitoring
+  worker --> notifications
+
+  scripts --> settings
+  scripts --> db
+  scripts --> actions
+  scripts --> sources
+  scripts --> quality

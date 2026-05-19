@@ -1,0 +1,57 @@
+{
+  "phase": 4,
+  "name": "Charting System",
+  "status": "done",
+  "last_updated_utc": "2026-05-17T13:30:00Z",
+  "owner": "copilot",
+  "acceptance": {
+    "chart_data_load": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/charts.py",
+        "services/api/routers/assets.py",
+        "tests/unit/test_phase_04_charting.py"
+      ],
+      "gaps": []
+    },
+    "indicator_engine": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/charts.py",
+        "tests/unit/test_phase_04_charting.py"
+      ],
+      "gaps": []
+    },
+    "drawing_persistence": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/db/models.py",
+        "alembic/versions/002_expand_schema.py",
+        "services/api/routers/charts.py",
+        "tests/unit/test_phase_04_charting.py"
+      ],
+      "gaps": []
+    },
+    "layout_persistence": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/db/models.py",
+        "services/api/routers/auth.py",
+        "services/api/routers/charts.py",
+        "tests/unit/test_phase_04_charting.py"
+      ],
+      "gaps": []
+    }
+  },
+  "quality_gate": {
+    "quick_scope": "passed",
+    "full_scope": "passed",
+    "last_run": "python scripts/project_health.py --scope full"
+  },
+  "blockers": [],
+  "next_targets": [
+    "Start Phase 5 baseline inventory",
+    "Map order management gaps against spec",
+    "Create Phase 5 checklist and sign-off artifacts"
+  ]
+}

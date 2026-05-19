@@ -1,0 +1,51 @@
+{
+  "phase": 2,
+  "name": "Market Data and Instrument Master",
+  "status": "done",
+  "last_updated_utc": "2026-05-17T12:20:00Z",
+  "owner": "copilot",
+  "acceptance": {
+    "instrument_master": {
+      "status": "implemented",
+      "evidence": [
+        "docs/FULL_TRADING_PLATFORM_SPECIFICATION.md",
+        "market_ai/db/models.py:Asset",
+        "market_ai/data/assets/asset_resolver.py",
+        "scripts/seed_assets.py"
+      ],
+      "gaps": []
+    },
+    "live_market_data_feed": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/data/sources",
+        "services/api/routers/ingest.py",
+        "market_ai/db/models.py:OhlcvBar",
+        "services/api/routers/market_data.py"
+      ],
+      "gaps": []
+    },
+    "historical_data_service": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/db/models.py:OhlcvBar",
+        "services/api/routers/ingest.py",
+        "market_ai/data/actions/eod_ingestion.py",
+        "services/api/routers/assets.py",
+        "market_ai/data/sources/source_router.py"
+      ],
+      "gaps": []
+    }
+  },
+  "quality_gate": {
+    "quick_scope": "passed",
+    "full_scope": "passed",
+    "last_run": "python scripts/project_health.py --scope full"
+  },
+  "blockers": [],
+  "next_targets": [
+    "Start Phase 3 baseline inventory",
+    "Map watchlist/search/market overview gaps against spec",
+    "Create Phase 3 checklist and sign-off artifacts"
+  ]
+}

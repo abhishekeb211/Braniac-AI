@@ -1,0 +1,48 @@
+flowchart LR
+  user[User browser]
+  ext[External data and news sources]
+
+  subgraph public_net[public-network]
+    frontend[frontend\nNginx static dashboard\n:3005]
+    api[api\nFastAPI REST and metrics\n:8000]
+    flower[flower\nCelery monitor\n:5555]
+    grafana[grafana\nDashboards\n:3002]
+  end
+
+  subgraph private_net[private-network]
+    postgres[(postgres\nPostgreSQL + TimescaleDB)]
+    redis[(redis\nCelery broker/backend)]
+    minio[(minio\nReports, backups, artifacts)]
+    mlflow[mlflow\nModel tracking]
+    worker[celery-worker\nGeneral tasks]
+    beat[celery-beat\nScheduler]
+    india[india-data-worker\nOne-shot India ingest]
+    crypto[crypto-data-worker\nOne-shot crypto ingest]
+    prometheus[prometheus\nScrapes /metrics\n:9090]
+  end
+
+  user --> frontend
+  user --> api
+  user --> flower
+  user --> grafana
+
+  frontend --> api
+  api --> postgres
+  api --> redis
+  api --> minio
+  api --> mlflow
+  api --> ext
+
+  beat --> redis
+  redis --> worker
+  worker --> postgres
+  worker --> minio
+  worker --> mlflow
+  worker --> ext
+  india --> postgres
+  india --> ext
+  crypto --> postgres
+  crypto --> ext
+
+  prometheus --> api
+  grafana --> prometheus

@@ -1,0 +1,54 @@
+{
+  "phase": 1,
+  "name": "Core Foundation",
+  "status": "done",
+  "last_updated_utc": "2026-05-17T11:48:40Z",
+  "owner": "copilot",
+  "acceptance": {
+    "auth_hardening": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/auth.py",
+        "market_ai/security/auth.py",
+        "tests/unit/test_auth.py",
+        "tests/unit/test_auth_current_user.py",
+        "tests/unit/test_auth_sessions.py",
+        "tests/integration/test_rbac_admin_routes.py"
+      ]
+    },
+    "user_profile_preferences": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/auth.py",
+        "alembic/versions/010_user_preferences.py",
+        "tests/integration/test_auth_api.py"
+      ]
+    },
+    "backend_core_services": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/main.py",
+        "services/api/routers"
+      ]
+    },
+    "app_shell": {
+      "status": "implemented",
+      "evidence": [
+        "services/frontend/index.html",
+        "services/frontend/style.css",
+        "services/frontend/app.js"
+      ]
+    }
+  },
+  "quality_gate": {
+    "quick_scope": "passed",
+    "full_scope": "passed",
+    "last_run": "python scripts/phase_01_full_gate.py ."
+  },
+  "blockers": [],
+  "next_targets": [
+    "Start Phase 2 baseline inventory",
+    "Map Phase 2 gaps against market data and instrument master requirements",
+    "Create Phase 2 checklist and sign-off artifacts"
+  ]
+}

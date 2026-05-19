@@ -1,0 +1,897 @@
+Scanned 301 files in the project.
+
+PATH: README.md (18934 bytes)
+  DESC: StockAI — Internal Market Research Platform
+
+PATH: alembic.ini (671 bytes)
+
+PATH: config\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: config\settings.py (5418 bytes)
+  DESC: Contains definition: class Settings(BaseSettings):
+
+PATH: deploy.ps1 (4002 bytes)
+
+PATH: docker-compose.integration.yml (2451 bytes)
+
+PATH: docker-compose.yml (9148 bytes)
+
+PATH: docs\FRONTEND_E2E_TEST_LOG.md (3583 bytes)
+  DESC: StockAI: Frontend E2E Test Log & UX Analysis
+
+PATH: docs\FULL_TRADING_PLATFORM_SPECIFICATION.md (36846 bytes)
+  DESC: Implementation Plan for Full Trading Platform Feature Set
+
+PATH: docs\MAINTENANCE_MANUAL.md (11412 bytes)
+  DESC: StockAI Maintenance & Operations Manual
+
+PATH: docs\PLATFORM_AUDIT_LOG.md (4962 bytes)
+  DESC: StockAI Platform Health & Audit Log
+
+PATH: docs\PROJECT_DIRECTORY_MAP.md (65889 bytes)
+  DESC: StockAI Platform — Project Directory and File Index
+
+PATH: docs\PROJECT_PROCESS.md (3247 bytes)
+  DESC: StockAI Project Process
+
+PATH: docs\TODO_CHECKLIST.md (30765 bytes)
+  DESC: StockAI Implementation TODO Checklist
+
+PATH: docs\VIDEO_RECORDING_SCRIPT.md (15263 bytes)
+  DESC: StockAI Platform: Video Demo Recording Guide & Script
+
+PATH: docs\ml_model_verification_plan.md (17521 bytes)
+  DESC: StockAI Machine Learning Model End-to-End (E2E) Verification Plan
+
+PATH: docs\pattern_recognition_verification_plan.md (22044 bytes)
+  DESC: StockAI Automated Pattern Recognition End-to-End (E2E) Verification Plan
+
+PATH: docs\phases\phase_01_docker_compose_stack_orchestration_and_private_network_segregation.md (3892 bytes)
+  DESC: Phase 01: Docker-Compose Stack Orchestration & Private Network Segregation
+
+PATH: docs\phases\phase_02_environment_configuration_schemas_and_hardened_safety_gate_validation.md (3605 bytes)
+  DESC: Phase 02: Environment Configuration Schemas & Hardened Safety Gate Validation
+
+PATH: docs\phases\phase_03_high_security_user_authentication_and_rbac_role_based_access_control.md (3908 bytes)
+  DESC: Phase 03: High-Security User Authentication & RBAC (Role-Based Access Control)
+
+PATH: docs\phases\phase_04_private_container_hardening_and_reverse_proxy_setup.md (3525 bytes)
+  DESC: Phase 04: Private Container Hardening & Reverse Proxy Setup
+
+PATH: docs\phases\phase_05_centralized_production_grade_audit_logger.md (3635 bytes)
+  DESC: Phase 05: Centralized Production-Grade Audit Logger
+
+PATH: docs\phases\phase_06_market_calendar_engine_and_holiday_calendars_nse_bse_nyse_nasdaq.md (3583 bytes)
+  DESC: Phase 06: Market Calendar Engine & Holiday Calendars (NSE, BSE, NYSE, NASDAQ)
+
+PATH: docs\phases\phase_07_utc_timestamp_normalization_and_double_timestamp_model.md (3482 bytes)
+  DESC: Phase 07: UTC Timestamp Normalization & Double-Timestamp Model
+
+PATH: docs\phases\phase_08_core_relational_and_time_series_schemas_postgres_timescaledb.md (3551 bytes)
+  DESC: Phase 08: Core Relational and Time-Series Schemas (Postgres/TimescaleDB)
+
+PATH: docs\phases\phase_09_eod_market_ingestion_workers_celery_and_yfinance_apis.md (3405 bytes)
+  DESC: Phase 09: EOD Market Ingestion Workers (Celery & yfinance/APIs)
+
+PATH: docs\phases\phase_10_manual_range_based_backfill_cli_and_protected_api_ingestor.md (3571 bytes)
+  DESC: Phase 10: Manual Range-Based Backfill CLI & Protected API Ingestor
+
+PATH: docs\phases\phase_11_corporate_action_database_tracker.md (3454 bytes)
+  DESC: Phase 11: Corporate Action Database Tracker
+
+PATH: docs\phases\phase_12_historical_price_backward_adjustment_engine.md (3556 bytes)
+  DESC: Phase 12: Historical Price backward-Adjustment Engine
+
+PATH: docs\phases\phase_13_technical_indicator_engine___simple_and_exponential_moving_averages_sma_ema.md (3602 bytes)
+  DESC: Phase 13: Technical Indicator Engine - Simple and Exponential Moving Averages (SMA/EMA)
+
+PATH: docs\phases\phase_14_technical_indicator_engine___volatility_and_oscillators_rsi_macd_bollinger_bands.md (3821 bytes)
+  DESC: Phase 14: Technical Indicator Engine - Volatility and Oscillators (RSI, MACD, Bollinger Bands)
+
+PATH: docs\phases\phase_15_technical_indicator_engine___trend_and_volume_indicators_aroon_stochastic_adx_obv_cci_zigzag.md (3534 bytes)
+  DESC: Phase 15: Technical Indicator Engine - Trend and Volume Indicators (Aroon, Stochastic, ADX, OBV, CCI, ZigZag)
+
+PATH: docs\phases\phase_16_derived_features_pre_calculator_engine.md (3443 bytes)
+  DESC: Phase 16: Derived Features Pre-calculator Engine
+
+PATH: docs\phases\phase_17_multi_level_data_quality_check_engine_ohlcv_validation.md (3492 bytes)
+  DESC: Phase 17: Multi-Level Data Quality Check Engine (OHLCV Validation)
+
+PATH: docs\phases\phase_18_quality_status_blocking_rule_guard.md (3503 bytes)
+  DESC: Phase 18: Quality-Status Blocking Rule Guard
+
+PATH: docs\phases\phase_19_single_candlestick_pattern_recognition_engine.md (3569 bytes)
+  DESC: Phase 19: Single-Candlestick Pattern Recognition Engine
+
+PATH: docs\phases\phase_20_multi_candlestick_pattern_recognition_engine.md (3502 bytes)
+  DESC: Phase 20: Multi-Candlestick Pattern Recognition Engine
+
+PATH: docs\phases\phase_21_geometric_swing_point_and_pivot_detection.md (3463 bytes)
+  DESC: Phase 21: Geometric Swing-Point & Pivot Detection
+
+PATH: docs\phases\phase_22_double_top_and_double_bottom_pattern_tracker.md (3527 bytes)
+  DESC: Phase 22: Double Top and Double Bottom Pattern Tracker
+
+PATH: docs\phases\phase_23_continuations_chart_patterns_engine_flags_and_triangles.md (3486 bytes)
+  DESC: Phase 23: Continuations Chart Patterns Engine (Flags & Triangles)
+
+PATH: docs\phases\phase_24_advanced_geometric_patterns_engine_head_and_shoulders_wedges_pennants.md (3514 bytes)
+  DESC: Phase 24: Advanced Geometric Patterns Engine (Head & Shoulders, Wedges, Pennants)
+
+PATH: docs\phases\phase_25_anish_singh_thakur_style_8_point_checklist_evaluator.md (3522 bytes)
+  DESC: Phase 25: Anish Singh Thakur-Style 8-Point Checklist Evaluator
+
+PATH: docs\phases\phase_28_setup_validation_schemas_and_hard_rejection_rules.md (3473 bytes)
+  DESC: Phase 28: Setup Validation Schemas & Hard Rejection Rules
+
+PATH: docs\phases\phase_29_risk_reward_calculation_and_capital_sizing_engine.md (3556 bytes)
+  DESC: Phase 29: Risk-Reward Calculation & Capital Sizing Engine
+
+PATH: docs\phases\phase_30_point_in_time_backtesting_simulator.md (3500 bytes)
+  DESC: Phase 30: Point-in-Time Backtesting Simulator
+
+PATH: docs\phases\phase_31_realistic_cost_models_and_performance_metrics_aggregator.md (3485 bytes)
+  DESC: Phase 31: Realistic Cost Models & Performance Metrics Aggregator
+
+PATH: docs\phases\phase_32_walk_forward_validation_engine.md (3493 bytes)
+  DESC: Phase 32: Walk-Forward Validation Engine
+
+PATH: docs\phases\phase_33_human_review_and_setup_promotion_workflow_registry.md (3626 bytes)
+  DESC: Phase 33: Human Review & Setup Promotion Workflow Registry
+
+PATH: docs\phases\phase_34_ssrf_protected_news_and_announcements_crawler.md (3452 bytes)
+  DESC: Phase 34: SSRF-Protected News & Announcements Crawler
+
+PATH: docs\phases\phase_35_fair_use_news_processor_and_deduplicator.md (3478 bytes)
+  DESC: Phase 35: Fair-Use News Processor and Deduplicator
+
+PATH: docs\phases\phase_36_llm_based_sentiment_and_event_impact_classifier.md (3512 bytes)
+  DESC: Phase 36: LLM-Based Sentiment & Event Impact Classifier
+
+PATH: docs\phases\phase_37_news_+_technical_score_fusion_engine.md (3471 bytes)
+  DESC: Phase 37: News + Technical Score Fusion Engine
+
+PATH: docs\phases\phase_38_composite_signal_explainer_engine.md (3344 bytes)
+  DESC: Phase 38: Composite Signal Explainer Engine
+
+PATH: docs\phases\phase_39_machine_learning_model_ranking_and_lifecycle_engine_mlflow.md (3451 bytes)
+  DESC: Phase 39: Machine Learning Model Ranking and Lifecycle Engine (MLflow)
+
+PATH: docs\phases\phase_40_prometheus_monitoring_encrypted_backups_and_disaster_recovery_rehearsal.md (3480 bytes)
+  DESC: Phase 40: Prometheus Monitoring, Encrypted Backups, and Disaster Recovery Rehearsal
+
+PATH: docs\phases\phase_45_offline_training_cache_audit_and_readiness_gate.md (2078 bytes)
+  DESC: Phase 45: Offline Training Cache Audit and Readiness Gate
+
+PATH: docs\phases\phase_46_training_cache_canonicalization_and_repair.md (1935 bytes)
+  DESC: Phase 46: Training Cache Canonicalization and Repair
+
+PATH: docs\stage_10_13_reference.md (8641 bytes)
+  DESC: Technical Reference: Stages 10 to 13 Code & Function Library
+
+PATH: docs\stage_14_reference.md (1916 bytes)
+  DESC: Technical Reference: Stage 14 Training Cache Audit
+
+PATH: market_ai\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\agents\__init__.py (584 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\agents\agents.py (15817 bytes)
+  DESC: Remaining agents — lightweight implementations.
+
+PATH: market_ai\agents\decision_agent.py (11181 bytes)
+  DESC: Decision Agent — orchestrates the full prediction pipeline per asset.
+
+PATH: market_ai\agents\market_context_agent.py (4582 bytes)
+  DESC: Market Context Agent — provides macro/index context for crypto and India markets.
+
+PATH: market_ai\agents\orchestrator.py (9495 bytes)
+  DESC: Phase 11: Agentic Orchestration with LangGraph.
+
+PATH: market_ai\automation\__init__.py (229 bytes)
+  DESC: Automation and Bots package.
+
+PATH: market_ai\automation\bot_engine.py (18859 bytes)
+  DESC: Bot Engine for executing and managing trading bots with safety gates.
+
+PATH: market_ai\automation\rule_engine.py (9326 bytes)
+  DESC: Rule Engine for executing no-code automation rules.
+
+PATH: market_ai\backtesting\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\backtesting\costs.py (2470 bytes)
+  DESC: Contains definition: class TransactionCosts:
+
+PATH: market_ai\backtesting\setup_tester.py (9698 bytes)
+  DESC: Setup Backtesting Engine.
+
+PATH: market_ai\backtesting\walk_forward.py (7380 bytes)
+  DESC: Walk-forward backtesting engine.
+
+PATH: market_ai\data\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\data\actions\adjustment_engine.py (5813 bytes)
+  DESC: Corporate action adjustment engine.
+
+PATH: market_ai\data\actions\backfill.py (4207 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\data\actions\corporate_action_tracker.py (3713 bytes)
+  DESC: Contains definition: class ActionSchema(BaseModel):
+
+PATH: market_ai\data\actions\eod_ingestion.py (2327 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\data\assets\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\data\assets\asset_resolver.py (2242 bytes)
+  DESC: AssetResolver — translates any user-facing symbol into an internal_symbol.
+
+PATH: market_ai\data\assets\exchange_calendar.py (7117 bytes)
+  DESC: Exchange and market calendar utilities.
+
+PATH: market_ai\data\assets\symbol_registry.py (9728 bytes)
+  DESC: MVP asset definitions — US equities, Indian equities, Indian indices, crypto.
+
+PATH: market_ai\data\assets\timezone_normalizer.py (1346 bytes)
+  DESC: Contains definition: def normalize_to_utc(dt: datetime) -> datetime:
+
+PATH: market_ai\data\blocking_guard.py (2109 bytes)
+  DESC: Contains definition: class SignalBlockedException(Exception):
+
+PATH: market_ai\data\compliance.py (1341 bytes)
+  DESC: Market Data Compliance Module.
+
+PATH: market_ai\data\quality\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\data\quality\blocking.py (2945 bytes)
+  DESC: Signal Blocking Rules Engine.
+
+PATH: market_ai\data\quality\live_gate.py (2741 bytes)
+  DESC: Live API data-quality gate.
+
+PATH: market_ai\data\quality\ohlcv_validator.py (7729 bytes)
+  DESC: OHLCV data quality validator.
+
+PATH: market_ai\data\sources\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\data\sources\angel_smartapi_client.py (3276 bytes)
+  DESC: Angel One SmartAPI client stub.
+
+PATH: market_ai\data\sources\bse_bhavcopy_client.py (4428 bytes)
+  DESC: BSE Bhavcopy client — downloads end-of-day bhavcopy CSV from BSE India
+
+PATH: market_ai\data\sources\ccxt_client.py (4142 bytes)
+  DESC: CCXT crypto data client.
+
+PATH: market_ai\data\sources\coingecko_client.py (3455 bytes)
+  DESC: CoinGecko metadata client.
+
+PATH: market_ai\data\sources\nse_reports_client.py (2811 bytes)
+  DESC: NSE unofficial reports client stub.
+
+PATH: market_ai\data\sources\rate_limit_manager.py (4196 bytes)
+  DESC: Shared rate-limit manager for all data source clients.
+
+PATH: market_ai\data\sources\source_router.py (6545 bytes)
+  DESC: Source router — unified dispatch by asset_type.
+
+PATH: market_ai\data\sources\yahoo_client.py (3075 bytes)
+  DESC: Yahoo Finance / yfinance data client.
+
+PATH: market_ai\data\sources\zerodha_client.py (2863 bytes)
+  DESC: Zerodha Kite Connect client stub.
+
+PATH: market_ai\data\training_audit.py (12344 bytes)
+  DESC: Offline training-cache quality audits.
+
+PATH: market_ai\data\training_store.py (13372 bytes)
+  DESC: Contains definition: def canonicalize_timestamp_for_timeframe(timestamp, timeframe: str) -> pd.Timestamp:
+
+PATH: market_ai\data\validation.py (4069 bytes)
+  DESC: Contains definition: def validate_ohlcv_quality(ohlcv: pd.DataFrame, symbol: Optional[str] = None) -> dict:
+
+PATH: market_ai\db\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\db\base.py (200 bytes)
+  DESC: Contains definition: class Base(DeclarativeBase):
+
+PATH: market_ai\db\models.py (30257 bytes)
+  DESC: SQLAlchemy ORM models for all core tables.
+
+PATH: market_ai\db\session.py (773 bytes)
+  DESC: Contains definition: class_=AsyncSession,
+
+PATH: market_ai\features\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\features\advanced_patterns.py (7933 bytes)
+  DESC: Contains definition: def detect_advanced_patterns(
+
+PATH: market_ai\features\candlestick_detectors.py (4291 bytes)
+  DESC: Contains definition: def detect_single_candlestick(ohlcv: pd.DataFrame, symbol: Optional[str] = None) -> List[dict]:
+
+PATH: market_ai\features\candlestick_multi_detectors.py (5214 bytes)
+  DESC: Contains definition: def detect_multi_candlestick(ohlcv: pd.DataFrame, symbol: Optional[str] = None) -> List[dict]:
+
+PATH: market_ai\features\continuations.py (7509 bytes)
+  DESC: Contains definition: def detect_continuations(
+
+PATH: market_ai\features\double_reversals.py (6458 bytes)
+  DESC: Contains definition: def detect_double_reversals(
+
+PATH: market_ai\features\feature_builder.py (6989 bytes)
+  DESC: Feature builder — orchestrates technical, macro, and sentiment features
+
+PATH: market_ai\features\feature_precalculator.py (4157 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\features\moving_averages.py (1369 bytes)
+  DESC: Contains definition: def compute_moving_averages(prices: pd.Series, period: int, exponential: bool = False, symbol: Optional[str] = None) -> pd.Series:
+
+PATH: market_ai\features\patterns.py (8333 bytes)
+  DESC: Technical Pattern Recognition Engine.
+
+PATH: market_ai\features\swing_detector.py (4857 bytes)
+  DESC: Contains definition: def detect_swing_points(ohlcv: pd.DataFrame, window: int = 5, atr_factor: float = 1.5) -> pd.DataFrame:
+
+PATH: market_ai\features\technical.py (8169 bytes)
+  DESC: Technical indicators builder using pandas-ta-classic.
+
+PATH: market_ai\features\trend_volume.py (6075 bytes)
+  DESC: Contains definition: def compute_adx(high: pd.Series, low: pd.Series, close: pd.Series, period: int = 14, symbol: Optional[str] = None) -> pd.DataFrame:
+
+PATH: market_ai\features\volatility_oscillators.py (3985 bytes)
+  DESC: Contains definition: def compute_rsi(prices: pd.Series, period: int = 14, symbol: Optional[str] = None) -> pd.Series:
+
+PATH: market_ai\models\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\models\ann_model.py (6302 bytes)
+  DESC: ANN (Artificial Neural Network) model — feedforward MLP.
+
+PATH: market_ai\models\catboost_model.py (8261 bytes)
+  DESC: CatBoost baseline model.
+
+PATH: market_ai\models\cnn_bilstm.py (9496 bytes)
+  DESC: CNN-BiLSTM model — Phase 6 deep learning model.
+
+PATH: market_ai\models\cnn_lstm_model.py (7525 bytes)
+  DESC: CNN-LSTM hybrid model — convolutional feature extraction + LSTM memory.
+
+PATH: market_ai\models\cnn_model.py (7255 bytes)
+  DESC: CNN-1D model — 1D Convolutional Neural Network for time series.
+
+PATH: market_ai\models\lgbm_model.py (9580 bytes)
+  DESC: LightGBM baseline model.
+
+PATH: market_ai\models\lstm_model.py (7020 bytes)
+  DESC: Vanilla LSTM model — standard recurrent neural network.
+
+PATH: market_ai\models\random_forest_model.py (6834 bytes)
+  DESC: Random Forest baseline model.
+
+PATH: market_ai\models\stacking_model.py (6364 bytes)
+  DESC: Stacking Meta-Learner — ensemble_v2.
+
+PATH: market_ai\models\tft_model.py (8816 bytes)
+  DESC: Temporal Fusion Transformer (TFT) model — attention-based deep learning.
+
+PATH: market_ai\models\transformer_model.py (8711 bytes)
+  DESC: Transformer Encoder model — pure self-attention for time series.
+
+PATH: market_ai\models\xgboost_model.py (9644 bytes)
+  DESC: XGBoost baseline model.
+
+PATH: market_ai\monitoring\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\monitoring\drift.py (5774 bytes)
+  DESC: Feature drift detection — PSI and KL divergence.
+
+PATH: market_ai\news\classifier.py (4976 bytes)
+  DESC: Contains definition: class NewsClassifier:
+
+PATH: market_ai\news\processor.py (2627 bytes)
+  DESC: Contains definition: class NewsProcessor:
+
+PATH: market_ai\notifications\notifier.py (2989 bytes)
+  DESC: Contains definition: class SignalNotifier:
+
+PATH: market_ai\playbooks\setups.py (11276 bytes)
+  DESC: Contains definition: class AnishStylePlaybooks:
+
+PATH: market_ai\reporting\generator.py (28523 bytes)
+  DESC: Contains definition: class ReportGenerator:
+
+PATH: market_ai\reports\report_generator.py (7973 bytes)
+  DESC: Contains definition: class ReportGenerator:
+
+PATH: market_ai\risk\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\risk\profile_engine.py (4530 bytes)
+  DESC: LOW_RISK profile engine for paper-trading and automation safety.
+
+PATH: market_ai\risk\risk_manager.py (7866 bytes)
+  DESC: Risk Manager — per-asset-type rejection rules.
+
+PATH: market_ai\risk\setup_validator.py (6536 bytes)
+  DESC: Setup Risk Validator.
+
+PATH: market_ai\security\audit_logger.py (1886 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\security\auth.py (5829 bytes)
+  DESC: Authentication and Authorization module using JWT and Passlib.
+
+PATH: market_ai\security\ssl_verifier.py (1094 bytes)
+  DESC: Contains definition: def verify_ssl_config() -> bool:
+
+PATH: market_ai\security\ssrf.py (4785 bytes)
+  DESC: SSRF (Server-Side Request Forgery) protection utility.
+
+PATH: market_ai\sentiment\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: market_ai\sentiment\finbert.py (13463 bytes)
+  DESC: FinBERT headline sentiment analyser.
+
+PATH: market_ai\signals\__init__.py (300 bytes)
+  DESC: Signal Generation package — Phase 8.
+
+PATH: market_ai\signals\contract.py (2729 bytes)
+  DESC: Canonical signal contract shared by APIs, bots, reports, and UI.
+
+PATH: market_ai\signals\rejection_rules.py (12223 bytes)
+  DESC: Signal Rejection Rules — Phase 8 (Section 21.3 of the TODO checklist).
+
+PATH: market_ai\signals\score_engine.py (28641 bytes)
+  DESC: Signal Score Engine — Phase 8.
+
+PATH: market_ai\signals\signal_builder.py (17577 bytes)
+  DESC: Signal Builder — Phase 8.
+
+PATH: market_ai\strategies\news_integrator.py (5187 bytes)
+  DESC: News + Technical Integration Engine.
+
+PATH: market_ai\strategies\setup_engine.py (8552 bytes)
+  DESC: Trading Setup Playbook Engine.
+
+PATH: monitoring\grafana\provisioning\dashboards\dashboard_provider.yml (214 bytes)
+
+PATH: monitoring\grafana\provisioning\datasources\prometheus.yml (179 bytes)
+
+PATH: monitoring\prometheus.yml (159 bytes)
+
+PATH: pytest.ini (265 bytes)
+
+PATH: scratch\alias_documents.py (10030 bytes)
+  DESC: Contains definition: def build_project_file_index():
+
+PATH: scratch\analyze_project_files.py (2959 bytes)
+  DESC: Contains definition: def get_docstring(filepath):
+
+PATH: scratch\generate_project_directory_map.py (3754 bytes)
+  DESC: Contains definition: def load_analysis_data():
+
+PATH: scratch\list_tables.py (986 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: scratch\mock_server.py (53552 bytes)
+  DESC: Contains definition: class DecisionRequest(BaseModel):
+
+PATH: scratch\test_yahoo_api.py (881 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: scripts\audit_training_cache.py (4315 bytes)
+  DESC: Contains definition: def _resolve_symbols(raw_symbols: str) -> list[str]:
+
+PATH: scripts\backfill_ohlcv.py (7078 bytes)
+  DESC: Backfill script — fetches historical OHLCV bars and writes them to the DB.
+
+PATH: scripts\benchmark_latency.py (2016 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: scripts\create_admin.py (1586 bytes)
+  DESC: Script to create the initial administrative user.
+
+PATH: scripts\db_backup.py (6746 bytes)
+  DESC: Database Backup Script — pg_dump, Gzip, AES Encryption, SHA256 Checksum, MinIO Upload, & Retention.
+
+PATH: scripts\db_restore.py (6688 bytes)
+  DESC: Database Restore Script — Download, Decrypt, Checksum Validate, Decompress, Restore, and Audit.
+
+PATH: scripts\download_training_data.py (3114 bytes)
+  DESC: Contains definition: def sync_single(store, symbol, tf, days):
+
+PATH: scripts\project_health.py (11493 bytes)
+  DESC: Local quality gate runner for StockAI.
+
+PATH: scripts\repair_training_cache.py (4039 bytes)
+  DESC: Contains definition: def _resolve_symbols(raw_symbols: str) -> list[str]:
+
+PATH: scripts\seed_assets.py (2782 bytes)
+  DESC: Seed script — inserts all known assets from symbol_registry.py into the DB.
+
+PATH: scripts\seed_compliance_sources.py (2068 bytes)
+  DESC: Seed script to populate the company_sources table with approved market data vendors.
+
+PATH: scripts\stress_test_concurrency.py (2241 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: scripts\sync_latest_macro_news.py (8888 bytes)
+  DESC: Synchronization script to fetch, classify, and store the latest stock, economic,
+
+PATH: services\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\add_columns.py (592 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\api\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\api\main.py (6896 bytes)
+  DESC: FastAPI application entry point.
+
+PATH: services\api\routers\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\api\routers\alerts.py (2099 bytes)
+  DESC: Contains definition: class AlertCreate(BaseModel):
+
+PATH: services\api\routers\assets.py (18210 bytes)
+  DESC: Assets router — register and search assets.
+
+PATH: services\api\routers\audit.py (3362 bytes)
+  DESC: Audit router — query data lineage.
+
+PATH: services\api\routers\auth.py (2342 bytes)
+  DESC: Authentication router for issuing JWT tokens.
+
+PATH: services\api\routers\automation.py (14248 bytes)
+  DESC: Automation & Bots Router.
+
+PATH: services\api\routers\backtest.py (4158 bytes)
+  DESC: Backtesting router.
+
+PATH: services\api\routers\features.py (5640 bytes)
+  DESC: Features router.
+
+PATH: services\api\routers\governance.py (6327 bytes)
+  DESC: Contains definition: class GovernanceRequestCreate(BaseModel):
+
+PATH: services\api\routers\ingest.py (8365 bytes)
+  DESC: Ingest router — trigger data ingestion for US equities, Indian equities, and crypto.
+
+PATH: services\api\routers\models.py (14689 bytes)
+  DESC: Models router.
+
+PATH: services\api\routers\paper_trades.py (16689 bytes)
+  DESC: Contains definition: class PaperTradeSummary(BaseModel):
+
+PATH: services\api\routers\portfolio.py (2555 bytes)
+  DESC: Portfolio and Watchlist router.
+
+PATH: services\api\routers\predictions.py (3412 bytes)
+  DESC: Predictions router.
+
+PATH: services\api\routers\reasoning.py (4343 bytes)
+  DESC: Reasoning router — unified agent decision endpoint.
+
+PATH: services\api\routers\reports.py (5855 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\api\routers\sentiment.py (5538 bytes)
+  DESC: Sentiment router — enriched sentiment analysis with impact highlighting.
+
+PATH: services\api\routers\setups.py (3536 bytes)
+  DESC: Trading Setups Router — Phase 33.
+
+PATH: services\api\routers\signals.py (9214 bytes)
+  DESC: Signals router — Phase 8.
+
+PATH: services\api\routers\system.py (7261 bytes)
+  DESC: System and Health routers.
+
+PATH: services\create_bucket.py (1195 bytes)
+  DESC: Contains definition: def create_bucket():
+
+PATH: services\heal_database.py (1409 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\list_tables.py (1172 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\list_users.py (525 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\nginx\generate_certs.py (2538 bytes)
+  DESC: Contains definition: def generate_self_signed_cert(cert_dir: str):
+
+PATH: services\test_module_multi.py (16798 bytes)
+  DESC: Multi-Asset and Multi-Algorithm Evaluation Runner.
+
+PATH: services\worker\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\worker\celery_app.py (4822 bytes)
+  DESC: Celery application factory.
+
+PATH: services\worker\tasks\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: services\worker\tasks\auto_trader.py (11697 bytes)
+  DESC: Auto Paper Trading Bot — Celery periodic task.
+
+PATH: services\worker\tasks\check_drift.py (2533 bytes)
+  DESC: Celery task: daily feature drift check across all active assets.
+
+PATH: services\worker\tasks\corporate_actions.py (1197 bytes)
+  DESC: Celery task: Process pending corporate actions.
+
+PATH: services\worker\tasks\find_setups.py (833 bytes)
+  DESC: Celery task: Find trading setups.
+
+PATH: services\worker\tasks\generate_reports.py (1001 bytes)
+  DESC: Contains definition: def generate_daily_report_task() -> dict:
+
+PATH: services\worker\tasks\generate_signals.py (3395 bytes)
+  DESC: Celery task: daily signal generation for all active assets.
+
+PATH: services\worker\tasks\ingest_crypto.py (5316 bytes)
+  DESC: Celery task: ingest all crypto OHLCV bars via CCXT.
+
+PATH: services\worker\tasks\ingest_indian_equities.py (5492 bytes)
+  DESC: Celery task: ingest all Indian equity OHLCV bars.
+
+PATH: services\worker\tasks\ingest_news.py (3553 bytes)
+  DESC: Celery task for ingesting news and creating NewsEvent records.
+
+PATH: services\worker\tasks\ingest_us_equities.py (5669 bytes)
+  DESC: Celery task: ingest all US equity OHLCV bars.
+
+PATH: services\worker\tasks\maintenance.py (1598 bytes)
+  DESC: Maintenance tasks for the StockAI platform.
+
+PATH: services\worker\tasks\training.py (5603 bytes)
+  DESC: Automated model retraining tasks.
+
+PATH: services\worker\tasks\validate_india_eod.py (3801 bytes)
+  DESC: Celery task: validate Indian equity EOD prices against BSE bhavcopy.
+
+PATH: tests\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\conftest.py (1340 bytes)
+  DESC: Root test conftest.
+
+PATH: tests\integration\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\integration\conftest.py (4018 bytes)
+  DESC: Shared fixtures for integration tests.
+
+PATH: tests\integration\test_e2e_trading_flow.py (6993 bytes)
+  DESC: Contains definition: def mock_asset_and_bars():
+
+PATH: tests\integration\test_ingest_api.py (1658 bytes)
+  DESC: Integration tests — ingest API endpoints.
+
+PATH: tests\integration\test_reasoning_api.py (3257 bytes)
+  DESC: Integration tests — reasoning/decision API endpoints.
+
+PATH: tests\integration_live\__init__.py (1 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\integration_live\test_full_stack_pipeline.py (6894 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\__init__.py (0 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_adjustment_engine.py (1539 bytes)
+  DESC: Unit tests for the corporate actions adjustment engine.
+
+PATH: tests\unit\test_agents.py (10829 bytes)
+  DESC: Unit tests for agent classes in market_ai/agents/agents.py.
+
+PATH: tests\unit\test_asset_resolver.py (1951 bytes)
+  DESC: Unit tests — asset resolver.
+
+PATH: tests\unit\test_auth.py (860 bytes)
+  DESC: Unit tests for the authentication and authorization module.
+
+PATH: tests\unit\test_automation_bots.py (13876 bytes)
+  DESC: Unit tests for Automation Rules, Bots, Safety Limits, and Router endpoints.
+
+PATH: tests\unit\test_automation_rule_safety.py (1489 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_celery_tasks.py (8161 bytes)
+  DESC: Unit tests — Celery task modules.
+
+PATH: tests\unit\test_compliance.py (1908 bytes)
+  DESC: Unit tests for the Market Data Compliance Module.
+
+PATH: tests\unit\test_decision_agent.py (4156 bytes)
+  DESC: Unit tests for DecisionAgent in market_ai/agents/decision_agent.py.
+
+PATH: tests\unit\test_disaster_recovery.py (2153 bytes)
+  DESC: Contains definition: def test_key_derivation_and_symmetric_encryption():
+
+PATH: tests\unit\test_drift_detector.py (2918 bytes)
+  DESC: Unit tests for DriftDetector in market_ai/monitoring/drift.py.
+
+PATH: tests\unit\test_governance.py (3273 bytes)
+  DESC: Contains definition: def mock_admin_user():
+
+PATH: tests\unit\test_live_quality_gate.py (1260 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_model_governance.py (3235 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_model_inference.py (2119 bytes)
+  DESC: Contains definition: def sample_feature_df():
+
+PATH: tests\unit\test_new_models.py (12634 bytes)
+  DESC: Unit tests for newly added model families:
+
+PATH: tests\unit\test_news_ingestion.py (2621 bytes)
+  DESC: Unit tests for the news ingestion pipeline.
+
+PATH: tests\unit\test_news_integrator.py (2995 bytes)
+  DESC: Unit tests for the SetupNewsIntegrator.
+
+PATH: tests\unit\test_phase_01.py (2674 bytes)
+  DESC: Contains definition: def test_docker_compose_network_isolation():
+
+PATH: tests\unit\test_phase_02.py (2330 bytes)
+  DESC: Contains definition: def test_settings_default_values():
+
+PATH: tests\unit\test_phase_03.py (3781 bytes)
+  DESC: Contains definition: def test_password_hashing_and_verification():
+
+PATH: tests\unit\test_phase_04.py (1493 bytes)
+  DESC: Contains definition: def test_verify_ssl_config_returns_true():
+
+PATH: tests\unit\test_phase_05.py (3797 bytes)
+  DESC: Contains definition: class CaptureHandler(logging.Handler):
+
+PATH: tests\unit\test_phase_06.py (2134 bytes)
+  DESC: Contains definition: def test_is_trading_day_weekends():
+
+PATH: tests\unit\test_phase_07.py (2263 bytes)
+  DESC: Contains definition: def test_normalize_to_utc_naive():
+
+PATH: tests\unit\test_phase_08.py (2401 bytes)
+  DESC: Contains definition: def test_sqlalchemy_schema_integrity_and_uniqueness():
+
+PATH: tests\unit\test_phase_09.py (2185 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_10.py (3455 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_11.py (3461 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_12.py (2205 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_13.py (1418 bytes)
+  DESC: Contains definition: def test_compute_moving_averages_constant_sma():
+
+PATH: tests\unit\test_phase_14.py (2248 bytes)
+  DESC: Contains definition: def test_compute_rsi_extreme_inputs():
+
+PATH: tests\unit\test_phase_15.py (1802 bytes)
+  DESC: Contains definition: def test_compute_obv_accumulation_depletion():
+
+PATH: tests\unit\test_phase_16.py (3875 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_17.py (2464 bytes)
+  DESC: Contains definition: def test_validate_ohlcv_invalid_price_range():
+
+PATH: tests\unit\test_phase_18.py (2079 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_19.py (1905 bytes)
+  DESC: Contains definition: def test_detect_single_candlestick_hammer_success():
+
+PATH: tests\unit\test_phase_20.py (2019 bytes)
+  DESC: Contains definition: def test_detect_multi_candlestick_bullish_engulfing():
+
+PATH: tests\unit\test_phase_21.py (2041 bytes)
+  DESC: Contains definition: def test_detect_swing_points_success():
+
+PATH: tests\unit\test_phase_22.py (2940 bytes)
+  DESC: Contains definition: def test_detect_double_reversals_double_top_forming():
+
+PATH: tests\unit\test_phase_23.py (2863 bytes)
+  DESC: Contains definition: def test_detect_continuations_symmetrical_triangle_success():
+
+PATH: tests\unit\test_phase_24.py (2954 bytes)
+  DESC: Contains definition: def test_detect_advanced_patterns_head_and_shoulders_forming():
+
+PATH: tests\unit\test_phase_25.py (2289 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_26_27.py (3396 bytes)
+  DESC: Contains definition: def test_anish_double_bottom_setup():
+
+PATH: tests\unit\test_phase_28_29.py (2084 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_33.py (1729 bytes)
+  DESC: Contains definition: def client():
+
+PATH: tests\unit\test_phase_34_36.py (2988 bytes)
+  DESC: Contains definition: def news_xml():
+
+PATH: tests\unit\test_phase_37_38.py (2130 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_39_40.py (1940 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_phase_44.py (921 bytes)
+  DESC: Contains definition: def temp_training_db(tmp_path):
+
+PATH: tests\unit\test_phase_45.py (3956 bytes)
+  DESC: Contains definition: def _ohlcv_frame(index, *, high=102.0, low=99.0, volume=1000.0):
+
+PATH: tests\unit\test_phase_46.py (2610 bytes)
+  DESC: Contains definition: def test_training_store_canonicalizes_daily_timestamp_on_save(tmp_path):
+
+PATH: tests\unit\test_project_health.py (6976 bytes)
+  DESC: Contains definition: def _successful_runner(command):
+
+PATH: tests\unit\test_reporting.py (3250 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_risk_profile_engine.py (1455 bytes)
+  DESC: Contains definition: def test_low_risk_approves_pass_signal_inside_limits():
+
+PATH: tests\unit\test_score_engine_contract.py (1298 bytes)
+  DESC: Contains definition: def test_score_bundle_confidence_and_direction():
+
+PATH: tests\unit\test_setup_backtester.py (3536 bytes)
+  DESC: Unit tests for SetupBacktester.
+
+PATH: tests\unit\test_setup_engine.py (3402 bytes)
+  DESC: Unit tests for the trading setup engine.
+
+PATH: tests\unit\test_setup_validator.py (2548 bytes)
+  DESC: Unit tests for the setup risk validator.
+
+PATH: tests\unit\test_signal_contract.py (1070 bytes)
+  DESC: Contains definition: def test_signal_contract_normalizes_legacy_values():
+
+PATH: tests\unit\test_signal_generation.py (3547 bytes)
+  DESC: No docstring or main definition found.
+
+PATH: tests\unit\test_source_router_contract.py (1635 bytes)
+  DESC: Contains definition: def test_source_router_testing_fixture(monkeypatch):
+
+PATH: tests\unit\test_ssrf_protection.py (2677 bytes)
+  DESC: Unit tests for SSRF protection utilities.
+
+PATH: tests\unit\test_technical_indicators.py (3772 bytes)
+  DESC: Unit tests — technical indicator computation.
+
+PATH: tests\unit\test_walk_forward_engine.py (1177 bytes)
+  DESC: Contains definition: class StubModel:
+

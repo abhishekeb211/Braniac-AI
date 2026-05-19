@@ -1,0 +1,50 @@
+# Optional profile: consolidated market-tool expansion (Phases 47-50)
+# Install selectively in the phase where each category is enabled.
+
+# Phase 47: data collection
+alpha-vantage
+finnhub-python
+polygon-api-client
+tiingo
+twelvedata
+eodhd
+alpaca-py
+ib_insync
+nsetools
+indian-stock-market
+ccxt[async]
+orjson
+coincurve
+
+# Phase 48: storage and analytical persistence
+duckdb
+pyarrow
+h5py
+zarr
+influxdb-client
+
+# Phase 49: technical analysis and backtesting
+TA-Lib
+talib-binary
+pandas-ta
+ta
+vectorbt
+backtrader
+zipline-reloaded
+bt
+backtesting
+quantconnect
+
+# Phase 50: pattern ML and visualization
+statsmodels
+tsfresh
+mlfinlab
+pycaret
+prophet
+plotly
+mplfinance
+bokeh
+streamlit
+dash
+hvplot
+panel

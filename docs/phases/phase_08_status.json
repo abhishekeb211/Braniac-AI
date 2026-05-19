@@ -1,0 +1,58 @@
+{
+  "phase": 8,
+  "name": "Options Chain and Derivatives Data",
+  "status": "done",
+  "last_updated_utc": "2026-05-17T16:30:00Z",
+  "owner": "codex",
+  "active_plan_source": "docs/phases/Plan_8_11_17_5_2026.md",
+  "acceptance": {
+    "options_schema": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/db/models.py:OptionChainSnapshot",
+        "alembic/versions/017_options_chain_snapshots.py"
+      ],
+      "gaps": []
+    },
+    "option_chain_api": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/options.py",
+        "services/api/main.py",
+        "tests/unit/test_phase_08_options.py"
+      ],
+      "gaps": []
+    },
+    "oi_iv_greeks_analytics": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/derivatives/options_chain.py",
+        "tests/unit/test_phase_08_options.py"
+      ],
+      "gaps": []
+    },
+    "data_source_policy": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/options.py",
+        "docs/phases/phase_08_release_notes.md"
+      ],
+      "gaps": [
+        "External derivatives feed integration remains deferred until a licensed provider is selected."
+      ]
+    }
+  },
+  "quality_gate": {
+    "targeted_tests": "passed",
+    "quick_scope": "passed",
+    "full_scope": "passed",
+    "last_run": "python scripts/project_health.py --scope full --json",
+    "artifact": "docs/phases/artifacts/phase_08_full_gate_20260517_163000.md"
+  },
+  "blockers": [],
+  "next_targets": [
+    "Start Phase 9 baseline inventory",
+    "Map options strategy builder gaps against Phase 8 analytics",
+    "Create Phase 9 checklist and sign-off artifacts"
+  ]
+}

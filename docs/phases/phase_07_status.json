@@ -1,0 +1,63 @@
+{
+  "phase": 7,
+  "name": "Portfolio, Positions, and Live P&L",
+  "status": "done",
+  "last_updated_utc": "2026-05-17T16:20:00Z",
+  "owner": "codex",
+  "active_plan_source": "docs/phases/Plan_8_11_17_5_2026.md",
+  "acceptance": {
+    "position_ledger_correctness": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/portfolio/position_ledger.py",
+        "tests/unit/test_phase_07_position_ledger.py",
+        "tests/unit/test_phase_07_positions.py"
+      ],
+      "gaps": []
+    },
+    "portfolio_views_actions": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/portfolio.py",
+        "tests/unit/test_phase_07_positions.py"
+      ],
+      "gaps": []
+    },
+    "live_ready_execution_boundary": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/execution/broker_adapter.py",
+        "services/api/routers/orders.py",
+        "config/settings.py",
+        "tests/unit/test_phase_05_orders.py",
+        "tests/unit/test_phase_02.py"
+      ],
+      "gaps": [
+        "No concrete broker adapter is enabled in Phase 7 by design."
+      ]
+    },
+    "audit_and_safety_controls": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/portfolio.py",
+        "services/api/routers/orders.py",
+        "services/api/routers/system.py"
+      ],
+      "gaps": []
+    }
+  },
+  "quality_gate": {
+    "targeted_tests": "passed",
+    "quick_scope": "passed",
+    "full_scope": "passed",
+    "last_run": "python scripts/project_health.py --scope full --json",
+    "artifact": "docs/phases/artifacts/phase_07_full_gate_20260517_162000.md"
+  },
+  "blockers": [],
+  "next_targets": [
+    "Start Phase 8 baseline inventory",
+    "Map options chain and derivatives data gaps against the active trading-platform specification",
+    "Create Phase 8 checklist and sign-off artifacts after implementation"
+  ]
+}
+

@@ -1,0 +1,56 @@
+flowchart TB
+  asset[Asset registry] --> ingest[Ingest API, Celery tasks, or backfill CLI]
+  ingest --> compliance[Data license compliance]
+  compliance --> router[Source router and provider fallback]
+  router --> quality[OHLCV quality validation]
+  quality --> bars[(ohlcv_bars)]
+  quality --> dq[(data_quality_checks)]
+  router --> lineage[(data_source_audit)]
+
+  bars --> corp[Corporate action adjustment]
+  corp --> bars
+  bars --> feat[FeatureBuilder and technical indicators]
+  feat --> feature_store[(features)]
+  feat --> indicator_store[(technical_indicators)]
+
+  indicator_store --> pattern[Pattern and candlestick detection]
+  pattern --> pattern_store[(pattern_events)]
+  pattern_store --> setup[SetupEngine 8-point checklist]
+  indicator_store --> setup
+  bars --> setup
+  setup --> setup_store[(trading_setups)]
+
+  setup_store --> backtest[Backtest and walk-forward validation]
+  bars --> backtest
+  backtest --> backtest_store[(backtest_runs and backtest_trades)]
+
+  news_source[News feeds] --> ssrf[SSRF protected fetch]
+  ssrf --> news_proc[Deduplicate and classify]
+  news_proc --> news_store[(news_events and event_impacts)]
+
+  feature_store --> train[Model training and MLflow tracking]
+  train --> modelreg[(model_registry)]
+  modelreg --> decision[DecisionAgent inference]
+  feature_store --> decision
+
+  indicator_store --> score[SignalScoreEngine]
+  pattern_store --> score
+  setup_store --> score
+  news_store --> score
+  backtest_store --> score
+  dq --> score
+  score --> rejection[Rejection rules and signal contract]
+  rejection --> signal_store[(signals with evidence)]
+
+  signal_store --> reports[Daily reports]
+  news_store --> reports
+  setup_store --> reports
+  modelreg --> reports
+  reports --> artifacts[(MinIO and reports table)]
+
+  signal_store --> paper[Low-risk paper trading]
+  dq --> paper
+  paper --> paper_store[(paper_trades and bot_logs)]
+
+  api_metrics[API middleware and deep health] --> prom[(Prometheus)]
+  prom --> grafana[Grafana]

@@ -1,0 +1,63 @@
+{
+  "phase": 6,
+  "name": "Advanced Order Features",
+  "status": "done",
+  "last_updated_utc": "2026-05-17T14:30:00Z",
+  "owner": "copilot",
+  "acceptance": {
+    "basket_orders": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/advanced_orders.py",
+        "market_ai/db/models.py",
+        "alembic/versions/016_advanced_order_workflows.py",
+        "tests/unit/test_phase_06_advanced_orders.py"
+      ],
+      "gaps": []
+    },
+    "conditional_orders": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/advanced_orders.py",
+        "tests/unit/test_phase_06_advanced_orders.py"
+      ],
+      "gaps": []
+    },
+    "bracket_workflow": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/advanced_orders.py",
+        "tests/unit/test_phase_06_advanced_orders.py"
+      ],
+      "gaps": []
+    },
+    "order_slicing": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/advanced_orders.py",
+        "tests/unit/test_phase_06_advanced_orders.py"
+      ],
+      "gaps": []
+    },
+    "one_click_mode": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/advanced_orders.py",
+        "services/api/routers/auth.py",
+        "tests/unit/test_phase_06_advanced_orders.py"
+      ],
+      "gaps": []
+    }
+  },
+  "quality_gate": {
+    "quick_scope": "passed",
+    "full_scope": "passed",
+    "last_run": "python scripts/project_health.py --scope full"
+  },
+  "blockers": [],
+  "next_targets": [
+    "Start Phase 7 baseline inventory",
+    "Map portfolio/positions/live P&L gaps against spec",
+    "Create Phase 7 checklist and sign-off artifacts"
+  ]
+}

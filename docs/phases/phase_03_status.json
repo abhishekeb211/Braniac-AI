@@ -1,0 +1,55 @@
+{
+  "phase": 3,
+  "name": "Watchlists, Search, and Market Overview",
+  "status": "done",
+  "last_updated_utc": "2026-05-17T13:00:00Z",
+  "owner": "copilot",
+  "acceptance": {
+    "global_search": {
+      "status": "implemented",
+      "evidence": [
+        "docs/FULL_TRADING_PLATFORM_SPECIFICATION.md",
+        "services/api/routers/assets.py",
+        "tests/unit/test_assets_contract.py"
+      ],
+      "gaps": []
+    },
+    "watchlists": {
+      "status": "implemented",
+      "evidence": [
+        "market_ai/db/models.py",
+        "alembic/versions/014_watchlists_and_items.py",
+        "services/api/routers/portfolio.py",
+        "tests/unit/test_phase_03_watchlist_contract.py"
+      ],
+      "gaps": []
+    },
+    "watchlist_columns": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/portfolio.py",
+        "tests/unit/test_phase_03_watchlist_contract.py"
+      ],
+      "gaps": []
+    },
+    "market_overview": {
+      "status": "implemented",
+      "evidence": [
+        "services/api/routers/assets.py",
+        "tests/unit/test_phase_03_market_overview.py"
+      ],
+      "gaps": []
+    }
+  },
+  "quality_gate": {
+    "quick_scope": "passed",
+    "full_scope": "passed",
+    "last_run": "python scripts/project_health.py --scope full"
+  },
+  "blockers": [],
+  "next_targets": [
+    "Start Phase 4 baseline inventory",
+    "Map charting and indicator gaps against spec",
+    "Create Phase 4 checklist and sign-off artifacts"
+  ]
+}

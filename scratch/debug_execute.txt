@@ -1,0 +1,114 @@
+SQL: select assets.id, assets.internal_symbol, assets.display_symbol, assets.asset_type, assets.exchange, assets.currency, assets.country, assets.yahoo_symbol, assets.ccxt_symbol, assets.coingecko_id, assets.isin, assets.zerodha_token, assets.angel_token, assets.lot_size, assets.tick_size, assets.expiry, assets.strike_price, assets.option_type, assets.sector, assets.index_membership, assets.trading_status, assets.active, assets.created_at 
+from assets 
+where assets.internal_symbol = :internal_symbol_1
+-> Match: assets table
+SQL: select data_quality_checks.id, data_quality_checks.asset_id, data_quality_checks.check_date, data_quality_checks.exchange, data_quality_checks.status, data_quality_checks.issues, data_quality_checks.indicator_coverage, data_quality_checks.checked_at 
+from data_quality_checks 
+where data_quality_checks.asset_id = :asset_id_1 order by data_quality_checks.checked_at desc, data_quality_checks.check_date desc
+ limit :param_1
+-> Match: data_quality_checks table
+SQL: select assets.id, assets.internal_symbol, assets.display_symbol, assets.asset_type, assets.exchange, assets.currency, assets.country, assets.yahoo_symbol, assets.ccxt_symbol, assets.coingecko_id, assets.isin, assets.zerodha_token, assets.angel_token, assets.lot_size, assets.tick_size, assets.expiry, assets.strike_price, assets.option_type, assets.sector, assets.index_membership, assets.trading_status, assets.active, assets.created_at 
+from assets 
+where assets.internal_symbol = :internal_symbol_1
+-> Match: assets table
+SQL: select assets.asset_type 
+from assets 
+where assets.id = :id_1
+-> Match: assets table
+SQL: select predictions.id, predictions.asset_id, predictions.model_name, predictions.model_version, predictions.run_id, predictions.split_id, predictions.prediction_date, predictions.horizon_days, predictions.direction_prob, predictions.predicted_return, predictions.confidence, predictions.input_hash, predictions.pipeline_run_id, predictions.created_at 
+from predictions 
+where predictions.asset_id = :asset_id_1 and predictions.model_name in (__[postcompile_model_name_1]) order by predictions.created_at desc, predictions.prediction_date desc
+ limit :param_1
+-> Match: fallback
+SQL: select signals.id, signals.asset_id, signals.prediction_id, signals.signal, signals.action_class, signals.confidence, signals.explanation, signals.risk_flags, signals.data_sources, signals.timeframe, signals.direction, signals.entry_price, signals.stop_loss, signals.target_1, signals.target_2, signals.target_3, signals.rrr, signals.invalidation_text, signals.trigger_reason, signals.evidence, signals.score_components, signals.rejection_reason, signals.data_quality_state, signals.event_risk_flag, signals.pattern_event_id, signals.setup_id, signals.input_hash, signals.signal_as_of, signals.pipeline_run_id, signals.created_at 
+from signals 
+where signals.asset_id = :asset_id_1 order by signals.created_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select assets.id, assets.internal_symbol, assets.display_symbol, assets.asset_type, assets.exchange, assets.currency, assets.country, assets.yahoo_symbol, assets.ccxt_symbol, assets.coingecko_id, assets.isin, assets.zerodha_token, assets.angel_token, assets.lot_size, assets.tick_size, assets.expiry, assets.strike_price, assets.option_type, assets.sector, assets.index_membership, assets.trading_status, assets.active, assets.created_at 
+from assets 
+where assets.internal_symbol in (__[postcompile_internal_symbol_1]) and assets.active = true order by assets.internal_symbol
+-> Match: assets table
+SQL: select ohlcv_bars.asset_id, ohlcv_bars.time, ohlcv_bars.interval, ohlcv_bars.open, ohlcv_bars.high, ohlcv_bars.low, ohlcv_bars.close, ohlcv_bars.volume, ohlcv_bars.source, ohlcv_bars.adjusted, ohlcv_bars.unadjusted_close 
+from ohlcv_bars 
+where ohlcv_bars.asset_id = :asset_id_1 and ohlcv_bars.interval = :interval_1 order by ohlcv_bars.time desc
+ limit :param_1
+-> Match: ohlcv_bars table
+SQL: select max(features.feature_date) as max_1 
+from features 
+where features.asset_id = :asset_id_1
+-> Match: fallback
+SQL: select assets.asset_type 
+from assets 
+where assets.id = :id_1
+-> Match: assets table
+SQL: select predictions.id, predictions.asset_id, predictions.model_name, predictions.model_version, predictions.run_id, predictions.split_id, predictions.prediction_date, predictions.horizon_days, predictions.direction_prob, predictions.predicted_return, predictions.confidence, predictions.input_hash, predictions.pipeline_run_id, predictions.created_at 
+from predictions 
+where predictions.asset_id = :asset_id_1 and predictions.model_name in (__[postcompile_model_name_1]) order by predictions.created_at desc, predictions.prediction_date desc
+ limit :param_1
+-> Match: fallback
+SQL: select signals.id, signals.asset_id, signals.prediction_id, signals.signal, signals.action_class, signals.confidence, signals.explanation, signals.risk_flags, signals.data_sources, signals.timeframe, signals.direction, signals.entry_price, signals.stop_loss, signals.target_1, signals.target_2, signals.target_3, signals.rrr, signals.invalidation_text, signals.trigger_reason, signals.evidence, signals.score_components, signals.rejection_reason, signals.data_quality_state, signals.event_risk_flag, signals.pattern_event_id, signals.setup_id, signals.input_hash, signals.signal_as_of, signals.pipeline_run_id, signals.created_at 
+from signals 
+where signals.asset_id = :asset_id_1 order by signals.created_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select ohlcv_bars.time 
+from ohlcv_bars 
+where ohlcv_bars.asset_id = :asset_id_1 and ohlcv_bars.interval = :interval_1 order by ohlcv_bars.time desc
+ limit :param_1
+-> Match: ohlcv_bars table
+SQL: select count(assets.id) as count_1 
+from assets
+-> Match: count (returns 10)
+SQL: select max(ohlcv_bars.time) as max_1 
+from ohlcv_bars
+-> Match: ohlcv_bars table
+SQL: select count(data_quality_checks.id) as count_1 
+from data_quality_checks 
+where data_quality_checks.status in (__[postcompile_status_1])
+-> Match: count (returns 10)
+SQL: select count(data_quality_checks.id) as count_1 
+from data_quality_checks 
+where data_quality_checks.status = :status_1
+-> Match: count (returns 10)
+SQL: select trading_setups.id, trading_setups.asset_id, trading_setups.pattern_event_id, trading_setups.template_name, trading_setups.status, trading_setups.checklist_score, trading_setups.checklist_result, trading_setups.star_rating, trading_setups.entry_price, trading_setups.stop_loss, trading_setups.target_1, trading_setups.target_2, trading_setups.target_3, trading_setups.rrr, trading_setups.position_size, trading_setups.invalidation_text, trading_setups.confidence, trading_setups.created_at, trading_setups.expires_at, trading_setups.event_risk_flag 
+from trading_setups 
+where trading_setups.status in (__[postcompile_status_1]) order by trading_setups.created_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select news_events.id, news_events.asset_id, news_events.internal_symbol, news_events.source_url, news_events.headline, news_events.published_at, news_events.event_type, news_events.sentiment, news_events.source_tier, news_events.verified, news_events.content_rights_status, news_events.ingested_at 
+from news_events order by news_events.published_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select signals.id, signals.asset_id, signals.prediction_id, signals.signal, signals.action_class, signals.confidence, signals.explanation, signals.risk_flags, signals.data_sources, signals.timeframe, signals.direction, signals.entry_price, signals.stop_loss, signals.target_1, signals.target_2, signals.target_3, signals.rrr, signals.invalidation_text, signals.trigger_reason, signals.evidence, signals.score_components, signals.rejection_reason, signals.data_quality_state, signals.event_risk_flag, signals.pattern_event_id, signals.setup_id, signals.input_hash, signals.signal_as_of, signals.pipeline_run_id, signals.created_at 
+from signals order by signals.created_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select paper_trades.id, paper_trades.bot_id, paper_trades.asset_id, paper_trades.direction, paper_trades.entry_price, paper_trades.exit_price, paper_trades.points_pnl, paper_trades.reasoning, paper_trades.status, paper_trades.risk_profile, paper_trades.created_at, paper_trades.closed_at 
+from paper_trades
+ limit :param_1
+-> Match: fallback
+SQL: select bot_logs.id, bot_logs.bot_id, bot_logs.rule_id, bot_logs.log_type, bot_logs.message, bot_logs.payload, bot_logs.created_at 
+from bot_logs 
+where bot_logs.log_type in (__[postcompile_log_type_1]) order by bot_logs.created_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select audit_logs.id, audit_logs.user_id, audit_logs.action, audit_logs.entity_type, audit_logs.entity_id, audit_logs.payload, audit_logs.ip_addr, audit_logs.outcome, audit_logs.created_at 
+from audit_logs 
+where audit_logs.action = :action_1 order by audit_logs.created_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select 1
+-> Match: fallback
+SQL: select data_source_audit.id, data_source_audit.asset_id, data_source_audit.source, data_source_audit.provider_symbol, data_source_audit.data_type, data_source_audit.start_time, data_source_audit.end_time, data_source_audit.rows_fetched, data_source_audit.rows_inserted, data_source_audit.rows_skipped, data_source_audit.rows_failed, data_source_audit.ingestion_status, data_source_audit.status, data_source_audit.error_message, data_source_audit.fetched_at 
+from data_source_audit order by data_source_audit.fetched_at desc
+ limit :param_1
+-> Match: fallback
+SQL: select max(ohlcv_bars.time) as max_1 
+from ohlcv_bars
+-> Match: ohlcv_bars table
+SQL: select reports.id, reports.report_date, reports.report_type, reports.minio_key, reports.status, reports.report_metadata, reports.created_at 
+from reports 
+where reports.report_type = :report_type_1 order by reports.report_date desc
+ limit :param_1
+-> Match: fallback
