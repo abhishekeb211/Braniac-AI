@@ -174,6 +174,47 @@ async def deep_health_check(db: AsyncSession = Depends(get_db)):
     }
 
 
+@router.get("/health/redis")
+async def redis_health():
+    """
+    Dedicated Redis health check with safety-state persistence details.
+
+    Reports whether the kill-switch / bot-lock are stored in Redis (durable across
+    restarts) or are falling back to in-process memory (lost on restart).
+    """
+    import time as _time
+    from market_ai.safety.state import safety_state
+
+    redis_connected = False
+    redis_latency_ms: float | None = None
+    redis_error: str | None = None
+
+    try:
+        redis_async = Redis.from_url(settings.redis_url)
+        t0 = _time.perf_counter()
+        await redis_async.ping()
+        redis_latency_ms = round((_time.perf_counter() - t0) * 1000, 2)
+        await redis_async.aclose()
+        redis_connected = True
+    except Exception as exc:
+        redis_error = str(exc)
+
+    return {
+        "connected": redis_connected,
+        "latency_ms": redis_latency_ms,
+        "error": redis_error,
+        "backend": "redis" if safety_state.is_redis_backed else "memory",
+        "persistence": (
+            "durable — state survives API restarts"
+            if safety_state.is_redis_backed
+            else "process-local — state will reset on restart"
+        ),
+        "redis_db": 2,
+        "safety_state": safety_state.as_dict(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 @router.get("/info")
 async def system_info():
     """Return public system information."""

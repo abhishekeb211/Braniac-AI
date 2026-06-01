@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from market_ai.db.session import get_db
 from market_ai.db.models import Asset, NewsEvent
 from market_ai.data.assets.asset_resolver import resolve_to_record, AssetNotFoundError
-from market_ai.sentiment.finbert import get_analyser
+from market_ai.sentiment.finbert import ModelUnavailableError, get_analyser
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -68,7 +68,15 @@ async def get_sentiment_for_symbol(
 
     # Run FinBERT analysis with enrichment
     analyser = get_analyser()
-    sentiment_result = analyser.analyse(headlines)
+    try:
+        sentiment_result = analyser.analyse(headlines)
+    except ModelUnavailableError as exc:
+        logger.warning("FinBERT unavailable for %s: %s", internal_symbol, exc.reason)
+        sentiment_result = {
+            "sentiment": "neutral", "positive": 0.0, "negative": 0.0,
+            "neutral": 1.0, "headlines_analysed": len(headlines),
+            "model": "stub", "data_available": False, "articles": [],
+        }
 
     # Compute overall mood
     pos = sentiment_result.get("positive", 0)
@@ -126,7 +134,15 @@ async def get_market_sentiment_overview(
         })
 
     analyser = get_analyser()
-    result = analyser.analyse(headlines)
+    try:
+        result = analyser.analyse(headlines)
+    except ModelUnavailableError as exc:
+        logger.warning("FinBERT unavailable for market overview: %s", exc.reason)
+        result = {
+            "sentiment": "neutral", "positive": 0.0, "negative": 0.0,
+            "neutral": 1.0, "headlines_analysed": len(headlines),
+            "model": "stub", "data_available": False, "articles": [],
+        }
 
     # Attach symbol to enriched articles
     for i, article in enumerate(result.get("articles", [])):

@@ -11,7 +11,8 @@ from typing import Optional, Callable
 
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import OAuth2PasswordBearer, SecurityScopes
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 from passlib.context import CryptContext
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -30,6 +31,22 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 SECRET_KEY = settings.secret_key
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes
+
+# Dev-only credential registry — used by the /token endpoint in development/local
+# environments so that RBAC is exercised properly (no blanket admin bypass).
+# Passwords: admin → "Braniac@"  |  Guest → "admin@123"
+DEV_USERS: dict[str, dict] = {
+    "admin": {
+        "hashed_password": "$2b$12$Xfdy.xZ8RDVgKXd5il.emO7APYieLueAgkx1v8/KntkUGPpbW.Y6K",
+        "role": "admin",
+        "email": "admin@dev.local",
+    },
+    "Guest": {
+        "hashed_password": "$2b$12$B1r3u5VMHCh/lfwpNvSx5u38PlQBlA0gINZ3KzLWkzzdN0SVZ8Qki",
+        "role": "user",
+        "email": "guest@dev.local",
+    },
+}
 
 # Scopes mapping for OpenAPI docs
 SCOPES = {
@@ -76,11 +93,6 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """Dependency to get the authenticated user and enforce RBAC scopes."""
-    # Allow bypass in local development
-    if settings.app_env in ("development", "local"):
-        # Return a dummy admin user mapped to a real seeded user ID
-        return User(id=1, username="admin", role="admin", is_active=True)
-
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -187,9 +199,6 @@ def verify_scopes(required_scopes: list[str]) -> Callable:
         security_scopes: SecurityScopes,
         user: User = Security(get_current_user)
     ) -> User:
-        if settings.app_env in ("development", "local"):
-            return user
-
         user_scopes = [user.role] if hasattr(user, "role") else []
         has_access = True
         for scope in required_scopes:

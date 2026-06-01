@@ -3,7 +3,7 @@
 Status: active scope contract
 Owner: product and platform engineering
 Audience: implementation and governance stakeholders
-Last reviewed: 2026-05-19
+Last reviewed: 2026-06-01
 Document class: active
 
 ## Complete, Gap-Fixed, Feasible Build Plan
@@ -99,6 +99,9 @@ Market Data
 - [x] Protect backtest execution endpoints.
 - [x] Protect report generation endpoints.
 - [x] Object-level authorization.
+- [ ] **[OPEN]** Remove development auth bypass (`market_ai/security/auth.py` lines ~79–82 returns hardcoded `User(id=1, role="admin")` for `app_env in ("development", "local")`). RBAC is non-functional in dev mode. See `Remaining.md §4.1`.
+- [x] **[RESOLVED 2026-06-01]** Development auth bypass removed. `DEV_USERS` registry added with hashed credentials (`admin`/`Braniac@` → admin role; `Guest`/`admin@123` → user role). Auto-provisioned into DB on first `/token` call. RBAC fully testable in dev.
+- [x] **[RESOLVED 2026-06-01]** Require `SECRET_KEY` from environment with no fallback default. `model_validator` warns in dev, raises `ValueError` in production. `SECRET_KEY=` added to `.env.example`.
 
 ## 2.2 Network Security
 
@@ -836,6 +839,52 @@ Reject signal if:
 
 - [x] API, PostgreSQL, Redis, MinIO, MLflow, Celery worker, Celery Beat.
 - [x] Last ingestion status, last backup status.
+
+---
+
+# 25. Technical Debt & Remaining Work (Audit: 2026-06-01)
+
+> Full details in [Remaining.md](../Remaining.md). This section tracks items discovered during the 2026-06-01 codebase audit.
+
+## 25.1 Mock / Fake Data
+
+- [x] **[RESOLVED 2026-06-01]** Gate synthetic OHLCV training data (`training_store.py`) behind `USE_SYNTHETIC_DATA=true` env flag; raises `RuntimeError` when False (default). Set `true` only in CI.
+- [ ] Replace in-memory news deduplication fingerprints with Redis TTL cache or DB table (`news/processor.py`).
+- [x] **[RESOLVED 2026-06-01]** Fix paper trading `daily_pnl = total_pnl` — now filters `closed_trades` by `closed_at >= today_start`.
+- [x] **[RESOLVED 2026-06-01]** Persist kill-switch / bot-lock safety state to Redis — `SafetyStateManager` in `market_ai/safety/state.py` with in-memory fallback.
+
+## 25.2 Stub Implementations
+
+- [x] **[RESOLVED 2026-06-01]** Remove hardcoded `"PLACEHOLDER_PIN"` from Angel SmartAPI client; `ANGEL_MPIN` added to `config/settings.py` and `.env.example`.
+- [x] **[RESOLVED 2026-06-01]** Reject unsupported bot types at API creation time with HTTP 422 — `SUPPORTED_BOT_TYPES` frozenset in `automation.py`.
+- [ ] Surface `_execute_action` simulation status in API response (`automation/rule_engine.py`).
+- [ ] Return structured `FeatureResult(available=False)` instead of empty `{}` from feature precalculator.
+- [ ] Emit structured `ModelUnavailableError` from FinBERT fallback instead of `"model": "stub"`.
+- [ ] Add `@abstractmethod` coverage test for storage adapter base class.
+
+## 25.3 Security & Configuration
+
+- [x] **[RESOLVED 2026-06-01]** Require `SECRET_KEY` from environment — `model_validator` warns dev, fails prod. `"super_secret_dev_key_for_jwt"` default removed. Dev fallback prevents PyJWT empty-key crash.
+- [x] **[RESOLVED 2026-06-01]** `python-jose` → `PyJWT>=2.8.0`: all `jose.jwt.*` calls migrated; 6 `datetime.utcnow()` deprecation warnings eliminated.
+- [x] **[RESOLVED 2026-06-01]** `mlflow>=2.14.0` pinned: 27 Pydantic v1 `@validator` deprecation warnings from MLflow eliminated.
+- [x] **[RESOLVED 2026-06-01]** VWAP `UserWarning` in `charts.py` fixed: strip timezone with `.tz_localize(None)` before `ta.vwap()` call.
+- [ ] Require `BACKUP_ENCRYPTION_KEY` from environment — document generation: `python -c "import secrets; print(secrets.token_hex(32))"`.
+- [ ] Add `# ⚠️ CHANGE BEFORE PRODUCTION` comments to weak default credentials in `.env.example`.
+- [ ] Align MLflow URI default: `.env.example` says `http://mlflow:5000`, `config/settings.py` defaults to `http://localhost:5001` — unify both.
+
+## 25.4 Deep Learning Models
+
+- [x] **[RESOLVED 2026-06-01]** PyTorch models auto-load via `try/except (ImportError, OSError)` — no longer disabled by default. Enable by installing PyTorch (`requirements-dl.txt`).
+- [ ] Train all DL models on real historical OHLCV (not seeded synthetic data).
+
+## 25.5 Post-MVP Features
+
+- [ ] Implement concrete `ZerodhaAdapter` or `AngelAdapter` in `execution/broker_adapter.py`.
+- [x] **[RESOLVED 2026-06-01]** Implement `alert_to_order`, `rebalancing`, and `trailing_stop` bot types in `automation/bot_engine.py`. All three live in `BotEngine`; `SUPPORTED_BOT_TYPES` frozenset updated; 35+ tests added.
+- [ ] Promote `SentimentAgent` from Phase 6 stub to active status or remove from agents registry.
+- [ ] Complete evidence-chain implementation (TODO 21.2) in `signals/signal_builder.py`.
+- [ ] Implement persistent paper-trading portfolio state in PostgreSQL.
+
 - [x] Queue backlog, data freshness.
 
 ## 24.2 Prometheus Metrics
@@ -1084,33 +1133,33 @@ A StockAI signal is generated only when ALL of the following pass:
 
 ## Phase 47 - Multi-Source Collection Expansion
 
-- [ ] Add provider catalog for 40+ tools with market/phase metadata.
-- [ ] Integrate optional US realtime providers (Finnhub, Polygon, Alpaca) behind feature flags.
+- [x] Add provider catalog for 40+ tools with market/phase metadata.
+- [x] Integrate optional US realtime providers (Finnhub, Polygon, Alpaca) behind feature flags.
 - [ ] Integrate optional India providers (nsetools, indian-stock-market) behind source router toggles.
 - [ ] Add crypto async ingest path using `ccxt[async]`.
-- [ ] Add provider capability matrix endpoint for admin visibility.
-- [ ] Add phase unit tests for provider-catalog integrity.
+- [x] Add provider capability matrix endpoint for admin visibility.
+- [x] Add phase unit tests for provider-catalog integrity.
 
 ## Phase 48 - Storage Tier Expansion
 
-- [ ] Add DuckDB analytical export jobs for ad-hoc research datasets.
-- [ ] Add Parquet/HDF5/Zarr export profiles for batch experiments.
+- [x] Add DuckDB analytical export jobs for ad-hoc research datasets.
+- [x] Add Parquet/HDF5/Zarr export profiles for batch experiments.
 - [ ] Add optional InfluxDB metrics bridge for high-frequency telemetry.
-- [ ] Add storage policy docs per workload (research, serving, archival).
-- [ ] Add validation tests for storage export integrity.
+- [x] Add storage policy docs per workload (research, serving, archival).
+- [x] Add validation tests for storage export integrity.
 
 ## Phase 49 - Technical Analysis and Backtesting Expansion
 
-- [ ] Add optional TA-Lib adapter with safe fallback to pandas-ta-classic.
-- [ ] Add plugin registry for TA engines (`TA-Lib`, `pandas-ta`, `ta`).
-- [ ] Add secondary backtesting adapters (`Backtrader`, `Backtesting.py`, `bt`).
-- [ ] Add benchmark harness for vectorized versus event-driven backtests.
-- [ ] Add gate tests for indicator parity and backtest consistency.
+- [x] Add optional TA-Lib adapter with safe fallback to pandas-ta-classic.
+- [x] Add plugin registry for TA engines (`TA-Lib`, `pandas-ta`, `ta`).
+- [x] Add secondary backtesting adapters (`Backtrader`, `Backtesting.py`, `bt`). ✓ Phase 49 Slice 2
+- [x] Add benchmark harness for vectorized versus event-driven backtests. ✓ Phase 49 Slice 3
+- [x] Add gate tests for indicator parity and backtest consistency. ✓ Phase 49 Slice 4
 
 ## Phase 50 - Pattern ML and Visualization Expansion
 
-- [ ] Add optional forecasting/feature adapters (`statsmodels`, `tsfresh`, `prophet`).
-- [ ] Add advanced pattern-research profile with `mlfinlab` and PyCaret.
-- [ ] Add visualization profile switches for Plotly, Bokeh, Dash, Streamlit, Panel.
-- [ ] Add report/dashboard compatibility tests for each visualization backend.
-- [ ] Add phase completion artifact and sign-off checklist.
+- [x] Add optional forecasting/feature adapters (`statsmodels`, `tsfresh`, `prophet`). ✓ Phase 50 Slice 1
+- [x] Add advanced pattern-research profile with `mlfinlab` and PyCaret. ✓ Phase 50 Slice 2
+- [x] Add visualization profile switches for Plotly, Bokeh, Dash, Streamlit, Panel. ✓ Phase 50 Slice 3
+- [x] Add report/dashboard compatibility tests for each visualization backend. ✓ Phase 50 Slice 4
+- [x] Add phase completion artifact and sign-off checklist. ✓ Phase 50 Slice 5

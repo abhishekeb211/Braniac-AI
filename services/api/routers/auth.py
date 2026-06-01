@@ -10,9 +10,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import uuid4
 
+from config.settings import get_settings as _get_settings
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import BaseModel, Field
@@ -22,8 +25,10 @@ from market_ai.db.models import User, AuditLog, UserSession, UserPreference
 from market_ai.security.auth import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
     ALGORITHM,
+    DEV_USERS,
     SECRET_KEY,
     create_access_token,
+    get_password_hash,
     oauth2_scheme,
     verify_password,
     get_current_user,
@@ -145,6 +150,21 @@ async def login_for_access_token(
     """
     result = await db.execute(select(User).where(User.username == form_data.username))
     user = result.scalar_one_or_none()
+
+    # In development/local environments, auto-provision dev users from DEV_USERS registry
+    # so that RBAC is exercised with real tokens (no blanket admin bypass).
+    if user is None and _get_settings().app_env in ("development", "local"):
+        dev_entry = DEV_USERS.get(form_data.username)
+        if dev_entry and verify_password(form_data.password, dev_entry["hashed_password"]):
+            user = User(
+                username=form_data.username,
+                email=dev_entry["email"],
+                hashed_password=dev_entry["hashed_password"],
+                role=dev_entry["role"],
+                is_active=True,
+            )
+            await _safe_db_add(db, user)
+            await db.flush()  # assign DB id before session/audit records
 
     if not user or not verify_password(form_data.password, user.hashed_password):
         # Log failed auth

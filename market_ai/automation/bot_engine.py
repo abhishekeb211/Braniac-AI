@@ -140,8 +140,14 @@ class BotEngine:
             result_action = await cls._execute_grid_logic(db, bot, state, config, current_price, daily_order_limit, max_position_size)
         elif bot_type == "signal":
             result_action = await cls._execute_signal_logic(db, bot, state, config, current_price, daily_order_limit, max_position_size)
+        elif bot_type == "alert_to_order":
+            result_action = await cls._execute_alert_to_order_logic(db, bot, state, config, current_price, daily_order_limit, max_position_size)
+        elif bot_type == "rebalancing":
+            result_action = await cls._execute_rebalancing_logic(db, bot, state, config, current_price, daily_order_limit)
+        elif bot_type == "trailing_stop":
+            result_action = await cls._execute_trailing_stop_logic(db, bot, state, config, current_price)
         else:
-            result_action = {"action": "hold", "reason": f"Logic for bot type {bot_type} is not active in MVP."}
+            result_action = {"action": "error", "reason": f"Unsupported bot type '{bot_type}'. Supported: dca, grid, signal, alert_to_order, rebalancing, trailing_stop."}
 
         # 5. Commit state updates
         bot.current_state = state
@@ -427,6 +433,307 @@ class BotEngine:
             return {"action": "sell", "qty": pos_qty, "price": current_price}
 
         return {"action": "hold", "reason": f"Signal is {latest_signal_value}, current position qty is {pos_qty}."}
+
+    @classmethod
+    async def _execute_alert_to_order_logic(
+        cls,
+        db: AsyncSession,
+        bot: Bot,
+        state: Dict[str, Any],
+        config: Dict[str, Any],
+        current_price: float,
+        daily_order_limit: int,
+        max_position_size: float,
+    ) -> Dict[str, Any]:
+        """
+        Alert-to-Order Bot: converts an active AutomationRule alert into a paper order.
+
+        Required config keys:
+          rule_id (int, optional)        — ID of the AutomationRule to monitor; if omitted,
+                                           falls back to inline threshold config.
+          alert_threshold_price (float)  — price level that triggers the order (inline mode).
+          alert_direction (str)          — "above" | "below" (inline mode).
+          order_side (str)               — "BUY" | "SELL".
+          qty (float)                    — quantity to trade.
+        """
+        if state["orders_count_today"] >= daily_order_limit:
+            return {"action": "skip", "reason": "Daily order limit reached."}
+
+        order_side = config.get("order_side", "BUY").upper()
+        qty = float(config.get("qty", 1.0))
+        rule_id = config.get("rule_id")
+
+        triggered = False
+        trigger_reason = ""
+
+        if rule_id:
+            # Evaluate the referenced AutomationRule's price_cross trigger directly
+            from market_ai.db.models import AutomationRule
+            stmt = select(AutomationRule).where(
+                AutomationRule.id == rule_id,
+                AutomationRule.asset_id == bot.asset_id,
+                AutomationRule.is_active.is_(True),
+            )
+            res = await db.execute(stmt)
+            rule = res.scalar_one_or_none()
+
+            if rule is None:
+                return {"action": "hold", "reason": f"AutomationRule {rule_id} not found or inactive."}
+
+            trigger_cfg = rule.trigger_config or {}
+            if rule.trigger_type == "price_cross":
+                threshold = float(trigger_cfg.get("value", 0.0))
+                direction = trigger_cfg.get("direction", "above")
+                last_price = float(state.get("last_checked_price", current_price))
+                if direction == "above" and last_price < threshold <= current_price:
+                    triggered = True
+                elif direction == "below" and last_price > threshold >= current_price:
+                    triggered = True
+                if triggered:
+                    trigger_reason = f"AutomationRule {rule_id} price_cross {direction} {threshold}"
+                    # Use order params from rule's action_config if available
+                    action_cfg = rule.action_config or {}
+                    order_side = action_cfg.get("side", order_side).upper()
+                    qty = float(action_cfg.get("qty", qty))
+        else:
+            # Inline threshold mode
+            threshold = float(config.get("alert_threshold_price", 0.0))
+            direction = config.get("alert_direction", "above").lower()
+            last_price = float(state.get("last_checked_price", current_price))
+            if direction == "above" and last_price < threshold <= current_price:
+                triggered = True
+            elif direction == "below" and last_price > threshold >= current_price:
+                triggered = True
+            if triggered:
+                trigger_reason = f"inline price_cross {direction} {threshold}"
+
+        state["last_checked_price"] = current_price
+
+        if not triggered:
+            return {"action": "hold", "reason": "Alert threshold not crossed."}
+
+        # Prevent re-triggering until price moves away and back
+        last_trigger_price = state.get("last_trigger_price")
+        if last_trigger_price is not None and abs(current_price - last_trigger_price) < 0.01 * current_price:
+            return {"action": "hold", "reason": "Price has not moved sufficiently since last trigger."}
+
+        # Safety checks
+        if order_side == "BUY" and state["positions_qty"] + qty > max_position_size:
+            return {"action": "skip", "reason": f"Buy would exceed max position size ({max_position_size})."}
+        if order_side == "SELL" and state["positions_qty"] < qty:
+            return {"action": "skip", "reason": "Insufficient position to sell."}
+
+        # Execute the order
+        if order_side == "BUY":
+            cost = qty * current_price
+            old_qty = state["positions_qty"]
+            old_entry = state["average_entry"]
+            new_qty = old_qty + qty
+            new_entry = ((old_entry * old_qty) + cost) / new_qty if new_qty > 0 else current_price
+            state["positions_qty"] = new_qty
+            state["average_entry"] = new_entry
+        else:
+            profit = (current_price - state["average_entry"]) * qty
+            state["positions_qty"] = max(0.0, state["positions_qty"] - qty)
+            state["pnl"] = state.get("pnl", 0.0) + profit
+            if state["positions_qty"] == 0:
+                state["average_entry"] = 0.0
+
+        state["orders_count_today"] += 1
+        state["last_trigger_price"] = current_price
+
+        await cls.create_log(
+            db,
+            "order_placed",
+            f"Alert-to-Order {order_side} {qty} units at {current_price:.2f} (trigger: {trigger_reason})",
+            bot_id=bot.id,
+            payload={"side": order_side, "qty": qty, "price": current_price, "trigger": trigger_reason},
+        )
+        return {"action": order_side.lower(), "qty": qty, "price": current_price, "trigger": trigger_reason}
+
+    @classmethod
+    async def _execute_rebalancing_logic(
+        cls,
+        db: AsyncSession,
+        bot: Bot,
+        state: Dict[str, Any],
+        config: Dict[str, Any],
+        current_price: float,
+        daily_order_limit: int,
+    ) -> Dict[str, Any]:
+        """
+        Rebalancing Bot: periodically adjusts the position to hit a target allocation.
+
+        Required config keys:
+          target_allocation_pct (float)  — desired % of portfolio_value_est in this asset (0–100).
+          portfolio_value_est (float)    — estimated total portfolio value in currency units.
+          rebalance_threshold_pct (float)— minimum deviation (%) before rebalancing fires (default 5.0).
+        """
+        if state["orders_count_today"] >= daily_order_limit:
+            return {"action": "skip", "reason": "Daily order limit reached."}
+
+        target_pct = float(config.get("target_allocation_pct", 10.0)) / 100.0
+        portfolio_value = float(config.get("portfolio_value_est", 0.0))
+        threshold_pct = float(config.get("rebalance_threshold_pct", 5.0)) / 100.0
+
+        if portfolio_value <= 0:
+            return {"action": "hold", "reason": "portfolio_value_est must be > 0 in bot config."}
+
+        current_qty = float(state.get("positions_qty", 0.0))
+        current_value = current_qty * current_price
+        current_pct = current_value / portfolio_value
+        deviation = current_pct - target_pct
+
+        if abs(deviation) < threshold_pct:
+            return {
+                "action": "hold",
+                "reason": (
+                    f"Allocation deviation {deviation * 100:.2f}% is within threshold "
+                    f"±{threshold_pct * 100:.1f}%. No rebalance needed."
+                ),
+            }
+
+        target_value = portfolio_value * target_pct
+        target_qty = target_value / current_price
+        delta_qty = target_qty - current_qty
+
+        if abs(delta_qty) < 1e-6:
+            return {"action": "hold", "reason": "Delta quantity negligible after rounding."}
+
+        if delta_qty > 0:
+            # Need to buy more
+            order_side = "buy"
+            old_entry = state["average_entry"]
+            cost = delta_qty * current_price
+            new_qty = current_qty + delta_qty
+            state["average_entry"] = ((old_entry * current_qty) + cost) / new_qty if new_qty > 0 else current_price
+            state["positions_qty"] = new_qty
+        else:
+            # Need to sell some
+            order_side = "sell"
+            sell_qty = abs(delta_qty)
+            profit = (current_price - state["average_entry"]) * sell_qty
+            state["positions_qty"] = max(0.0, current_qty - sell_qty)
+            state["pnl"] = state.get("pnl", 0.0) + profit
+            if state["positions_qty"] == 0:
+                state["average_entry"] = 0.0
+            delta_qty = sell_qty  # report positive qty in log
+
+        state["orders_count_today"] += 1
+
+        await cls.create_log(
+            db,
+            "order_placed",
+            (
+                f"Rebalancing {order_side.upper()} {abs(delta_qty):.4f} units at {current_price:.2f} "
+                f"(current {current_pct * 100:.1f}% → target {target_pct * 100:.1f}%)"
+            ),
+            bot_id=bot.id,
+            payload={
+                "side": order_side,
+                "qty": abs(delta_qty),
+                "price": current_price,
+                "current_pct": round(current_pct * 100, 2),
+                "target_pct": round(target_pct * 100, 2),
+                "deviation_pct": round(deviation * 100, 2),
+            },
+        )
+        return {
+            "action": order_side,
+            "qty": abs(delta_qty),
+            "price": current_price,
+            "target_pct": target_pct * 100,
+            "current_pct": current_pct * 100,
+        }
+
+    @classmethod
+    async def _execute_trailing_stop_logic(
+        cls,
+        db: AsyncSession,
+        bot: Bot,
+        state: Dict[str, Any],
+        config: Dict[str, Any],
+        current_price: float,
+    ) -> Dict[str, Any]:
+        """
+        Trailing stop bot: tracks a peak price and sells when the price drops
+        more than `trailing_pct` (default 5%) from the peak.
+
+        Config keys:
+          trailing_pct   : float  — percentage drop from peak to trigger sell (default 5.0)
+          order_side     : str    — "buy" (default) or "sell" for initial entry direction
+          entry_qty      : float  — qty to buy on entry (default 1.0)
+
+        State keys managed:
+          peak_price     : float  — highest observed price since position opened
+          positions_qty  : float  — current open qty (0 = no position)
+          average_entry  : float  — average entry price
+        """
+        trailing_pct = float(config.get("trailing_pct", 5.0)) / 100.0
+        entry_qty = float(config.get("entry_qty", 1.0))
+
+        positions_qty = float(state.get("positions_qty", 0.0))
+        peak_price = float(state.get("peak_price", 0.0))
+
+        # ── No open position: enter long ──────────────────────────────────────
+        if positions_qty == 0.0:
+            state["positions_qty"] = entry_qty
+            state["average_entry"] = current_price
+            state["peak_price"] = current_price
+            await cls.create_log(
+                db,
+                "order_placed",
+                f"Trailing stop BUY {entry_qty} @ {current_price:.2f}. Tracking peak.",
+                bot_id=bot.id,
+                payload={"action": "buy", "qty": entry_qty, "price": current_price},
+            )
+            return {"action": "buy", "qty": entry_qty, "price": current_price}
+
+        # ── Open position: update peak and check stop ─────────────────────────
+        if current_price > peak_price:
+            state["peak_price"] = current_price
+            peak_price = current_price
+
+        stop_price = peak_price * (1.0 - trailing_pct)
+
+        if current_price <= stop_price:
+            sold_qty = positions_qty
+            state["positions_qty"] = 0.0
+            state["average_entry"] = 0.0
+            state["peak_price"] = 0.0
+            await cls.create_log(
+                db,
+                "order_placed",
+                (
+                    f"Trailing stop SELL {sold_qty} @ {current_price:.2f} "
+                    f"(peak was {peak_price:.2f}, stop at {stop_price:.2f})"
+                ),
+                bot_id=bot.id,
+                payload={
+                    "action": "sell",
+                    "qty": sold_qty,
+                    "price": current_price,
+                    "peak_price": peak_price,
+                    "stop_price": stop_price,
+                },
+            )
+            return {
+                "action": "sell",
+                "qty": sold_qty,
+                "price": current_price,
+                "peak_price": peak_price,
+                "stop_price": stop_price,
+            }
+
+        return {
+            "action": "hold",
+            "reason": (
+                f"Current {current_price:.2f} above trailing stop {stop_price:.2f} "
+                f"(peak {peak_price:.2f}, trail {trailing_pct * 100:.1f}%)"
+            ),
+            "peak_price": peak_price,
+            "stop_price": stop_price,
+        }
 
     @classmethod
     async def global_kill_switch(cls, db: AsyncSession) -> Dict[str, Any]:

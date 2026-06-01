@@ -22,13 +22,20 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-# Delay torch import to runtime; keeps module import safe in environments where torch crashes on import.
-torch = None
-nn = None
-DataLoader = None
-TensorDataset = None
-_TORCH_AVAILABLE = False
-logger.info("PyTorch runtime loading disabled by default for CNN-LSTM model.")
+# Attempt torch import at module load; gracefully disabled if torch is not installed.
+try:
+    import torch
+    import torch.nn as nn
+    from torch.utils.data import DataLoader, TensorDataset
+    _TORCH_AVAILABLE = True
+    logger.info("PyTorch available — CNN-LSTM model enabled.")
+except (ImportError, OSError) as _e:
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    DataLoader = None  # type: ignore[assignment]
+    TensorDataset = None  # type: ignore[assignment]
+    _TORCH_AVAILABLE = False
+    logger.warning("PyTorch not available — CNN-LSTM model disabled. (%s) Install with: pip install torch", type(_e).__name__)
 
 SEQUENCE_LENGTH = 45
 

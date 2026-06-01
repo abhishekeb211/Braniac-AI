@@ -3,7 +3,7 @@ Unit tests for the authentication and authorization module.
 """
 
 from market_ai.security.auth import verify_password, get_password_hash, create_access_token
-from jose import jwt
+import jwt
 from config.settings import get_settings
 
 settings = get_settings()

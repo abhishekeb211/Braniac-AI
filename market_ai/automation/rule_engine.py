@@ -150,6 +150,7 @@ class RuleEngine:
         config = rule.action_config or {}
 
         from market_ai.automation.bot_engine import BotEngine
+        from market_ai.notifications.dispatcher import get_dispatcher
 
         if action_type == "alert":
             msg = config.get("message", f"Rule {rule.name} triggered.")
@@ -159,6 +160,13 @@ class RuleEngine:
                 f"ALERT: {msg} (Price: {current_price})",
                 rule_id=rule.id,
                 payload={"price": current_price}
+            )
+            # Push to all configured notification channels (non-blocking — failures logged, not raised)
+            await get_dispatcher().dispatch(
+                message=msg,
+                rule_name=rule.name,
+                price=current_price,
+                extra={"rule_id": rule.id},
             )
             return {"type": "alert", "message": msg}
 

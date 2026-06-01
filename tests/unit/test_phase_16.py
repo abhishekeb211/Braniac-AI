@@ -6,7 +6,7 @@ from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from market_ai.db.models import OhlcvBar, TechnicalIndicator, Feature
-from market_ai.features.feature_precalculator import build_wide_features
+from market_ai.features.feature_precalculator import build_wide_features, FeatureResult
 
 @pytest.mark.asyncio
 async def test_build_wide_features_success():
@@ -79,12 +79,12 @@ async def test_build_wide_features_success():
     res = await build_wide_features(mock_db, asset_id=4, date=date)
     duration = (time.perf_counter() - start_time) * 1000  # ms
     
-    assert res != {}
-    assert pytest.approx(res["distance_to_sma50"]) == 0.1
-    assert pytest.approx(res["distance_to_sma200"]) == 0.1
-    assert pytest.approx(res["bollinger_bandwidth"]) == 0.4
-    assert res["rsi_value"] == 65.0
-    assert pytest.approx(res["volume_change_ratio"]) == 1.0
+    assert res.available is True
+    assert pytest.approx(res.features["distance_to_sma50"]) == 0.1
+    assert pytest.approx(res.features["distance_to_sma200"]) == 0.1
+    assert pytest.approx(res.features["bollinger_bandwidth"]) == 0.4
+    assert res.features["rsi_value"] == 65.0
+    assert pytest.approx(res.features["volume_change_ratio"]) == 1.0
     
     assert duration < 500.0
 
@@ -117,5 +117,6 @@ async def test_build_wide_features_missing_indicators():
     ]
 
     res = await build_wide_features(mock_db, asset_id=4, date=datetime(2026, 5, 7))
-    assert res == {}
+    assert res.available is False
+    assert "sma_200" in res.missing_indicators or len(res.missing_indicators) > 0
     mock_db.commit.assert_not_called()

@@ -21,9 +21,10 @@ from market_ai.automation.rule_engine import RuleEngine
 from market_ai.data.quality.live_gate import LiveDataQualityError
 from market_ai.risk.profile_engine import get_low_risk_engine
 
-
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+SUPPORTED_BOT_TYPES = frozenset({"dca", "grid", "signal", "alert_to_order", "rebalancing", "trailing_stop"})
 
 # ── Pydantic Schemas ──────────────────────────────────────────────────────────
 
@@ -31,9 +32,13 @@ class RuleCreate(BaseModel):
     name: str = Field(..., max_length=128)
     asset_id: int
     trigger_type: str = Field(..., description="price_cross | indicator_condition | pnl_level")
-    trigger_config: Dict[str, Any] = Field(..., example={"value": 150.0, "direction": "above"})
+    trigger_config: Dict[str, Any] = Field(
+        ..., json_schema_extra={"example": {"value": 150.0, "direction": "above"}}
+    )
     action_type: str = Field(..., description="alert | order | webhook")
-    action_config: Dict[str, Any] = Field(..., example={"side": "BUY", "qty": 10})
+    action_config: Dict[str, Any] = Field(
+        ..., json_schema_extra={"example": {"side": "BUY", "qty": 10}}
+    )
     is_active: bool = True
 
 class RuleResponse(BaseModel):
@@ -54,12 +59,14 @@ class RuleResponse(BaseModel):
 
 class BotCreate(BaseModel):
     name: str = Field(..., max_length=128)
-    bot_type: str = Field(..., description="grid | dca | signal | alert_to_order | rebalancing")
+    bot_type: str = Field(..., description="grid | dca | signal | alert_to_order | rebalancing | trailing_stop")
     asset_id: int
-    config: Dict[str, Any] = Field(..., example={"qty": 1.0, "interval": "daily"})
+    config: Dict[str, Any] = Field(
+        ..., json_schema_extra={"example": {"qty": 1.0, "interval": "daily"}}
+    )
     safety_settings: Dict[str, Any] = Field(
-        ..., 
-        example={"daily_order_limit": 10, "max_loss_limit": 100.0, "max_position_size": 50.0}
+        ...,
+        json_schema_extra={"example": {"daily_order_limit": 10, "max_loss_limit": 100.0, "max_position_size": 50.0}}
     )
 
 class BotResponse(BaseModel):
@@ -222,6 +229,11 @@ async def evaluate_rule_endpoint(
 @router.post("/bots", response_model=BotResponse, status_code=201)
 async def create_bot(payload: BotCreate, db: AsyncSession = Depends(get_db)):
     """Create a new trading bot."""
+    if payload.bot_type.lower() not in SUPPORTED_BOT_TYPES:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unsupported bot_type '{payload.bot_type}'. Allowed: {sorted(SUPPORTED_BOT_TYPES)}",
+        )
     # Verify asset
     asset_stmt = select(Asset).where(Asset.id == payload.asset_id)
     asset_res = await db.execute(asset_stmt)

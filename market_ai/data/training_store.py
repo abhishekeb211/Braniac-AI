@@ -457,7 +457,23 @@ class TrainingDataStore:
         return rows_saved
 
     def _generate_fallback_data(self, symbol: str, timeframe: str, days: int, start_time: Optional[datetime] = None, end_time: Optional[datetime] = None) -> int:
-        """Generates highly realistic mock data for training model purposes."""
+        """Generates seeded synthetic OHLCV data for CI/testing only.
+
+        Raises RuntimeError if USE_SYNTHETIC_DATA is not enabled — never runs silently in
+        production or live environments.
+        """
+        from config.settings import get_settings
+        if not get_settings().use_synthetic_data:
+            raise RuntimeError(
+                f"Synthetic data generation for {symbol}/{timeframe} is disabled. "
+                "Set USE_SYNTHETIC_DATA=true to allow this (CI/test environments only — "
+                "NEVER enable in production)."
+            )
+        logger.warning(
+            "Generating synthetic (seeded random) training data for %s/%s — "
+            "FOR TESTING/CI ONLY. This data must never be used for live trading decisions.",
+            symbol, timeframe,
+        )
         import numpy as np
         
         # 1. Determine date ranges and step frequencies

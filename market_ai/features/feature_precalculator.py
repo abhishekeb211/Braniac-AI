@@ -1,4 +1,5 @@
 import logging
+from dataclasses import dataclass, field
 from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
@@ -7,9 +8,27 @@ from market_ai.db.models import OhlcvBar, TechnicalIndicator, Feature
 
 logger = logging.getLogger("feature_precalculator")
 
-async def build_wide_features(db: AsyncSession, asset_id: int, date: datetime) -> dict:
+
+@dataclass
+class FeatureResult:
+    """Typed result from build_wide_features — replaces opaque empty-dict returns."""
+
+    available: bool
+    missing_indicators: list[str] = field(default_factory=list)
+    features: dict[str, float] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, float]:
+        """Backward-compatible accessor returning the raw feature dict."""
+        return self.features
+
+
+async def build_wide_features(db: AsyncSession, asset_id: int, date: datetime) -> "FeatureResult":
     """
-    Calculates and returns a wide feature dictionary row ready for insertion.
+    Calculates and returns a FeatureResult with availability metadata.
+
+    Returns FeatureResult(available=False, missing_indicators=[...]) when bars or
+    required technical indicators are absent, so callers can log or surface the
+    specific gap rather than silently receiving an empty dict.
     Saves computed features into the database features table.
     """
     # 1. Fetch close and volume for target date
@@ -18,9 +37,8 @@ async def build_wide_features(db: AsyncSession, asset_id: int, date: datetime) -
     )
     bar = bar_res.scalar_one_or_none()
     if not bar:
-        msg = "Feature building skipped. Component technical indicators are not fully computed yet."
-        logger.error(msg)
-        return {}
+        logger.error("Feature building skipped: no OHLCV bar for asset_id=%d on %s", asset_id, date)
+        return FeatureResult(available=False, missing_indicators=["ohlcv_bar"])
 
     # Fetch previous bar for volume change ratio calculation
     prev_bar_res = await db.execute(
@@ -54,9 +72,12 @@ async def build_wide_features(db: AsyncSession, asset_id: int, date: datetime) -
             indicators[k] = indicators[v]
                 
     if any(k not in indicators or indicators[k] is None for k in required):
-        msg = "Feature building skipped. Component technical indicators are not fully computed yet."
-        logger.error(msg)
-        return {}
+        missing = [k for k in required if k not in indicators or indicators[k] is None]
+        logger.error(
+            "Feature building skipped for asset_id=%d on %s: missing indicators %s",
+            asset_id, date, missing,
+        )
+        return FeatureResult(available=False, missing_indicators=missing)
 
     close = float(bar.close)
     vol = float(bar.volume) if bar.volume is not None else 0.0
@@ -113,4 +134,4 @@ async def build_wide_features(db: AsyncSession, asset_id: int, date: datetime) -
 
     date_str = date.strftime("%Y-%m-%d")
     logger.info(f"Pre-calculated features for asset {asset_id} on {date_str}. Features parsed: {len(features_dict)}.")
-    return features_dict
+    return FeatureResult(available=True, missing_indicators=[], features=features_dict)

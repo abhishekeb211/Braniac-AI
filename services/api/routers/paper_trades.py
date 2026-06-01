@@ -13,16 +13,11 @@ from market_ai.db.models import PaperTrade, Asset, Bot, BotLog, Signal
 from market_ai.data.assets.asset_resolver import AssetNotFoundError, resolve_to_record
 from market_ai.data.quality.live_gate import LiveDataQualityError, assert_live_quality_allowed
 from market_ai.risk.profile_engine import LOW_RISK, get_low_risk_engine
+from market_ai.safety.state import safety_state
 from market_ai.signals.contract import SignalValue, normalize_signal
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-# Global In-Memory Safety Settings state
-GLOBAL_SAFETY_STATE = {
-    "kill_switch_active": False,
-    "bot_lock_active": False,
-}
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
 
@@ -126,8 +121,10 @@ async def get_dashboard_stats(db: AsyncSession = Depends(get_db)):
 
     active_count = len([t for t in trades if t.status == "OPEN"])
 
-    # Drawdown check: if daily loss exceeds -200 points, auto-breached
-    daily_pnl = total_pnl  # Simplify for mock tracker
+    # Daily P&L: only trades closed today (UTC)
+    today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    today_trades = [t for t in closed_trades if t.closed_at and t.closed_at >= today_start]
+    daily_pnl = sum(float(t.points_pnl) for t in today_trades)
     is_breached = daily_pnl <= -200.0
 
     return DashboardStats(
@@ -135,8 +132,8 @@ async def get_dashboard_stats(db: AsyncSession = Depends(get_db)):
         daily_points_pnl=daily_pnl,
         win_rate=round(win_rate, 2),
         active_trades_count=active_count,
-        kill_switch_active=GLOBAL_SAFETY_STATE["kill_switch_active"],
-        bot_lock_active=GLOBAL_SAFETY_STATE["bot_lock_active"],
+        kill_switch_active=safety_state.kill_switch_active,
+        bot_lock_active=safety_state.bot_lock_active,
         is_drawdown_breached=is_breached,
         daily_limit_points=-200.0
     )
@@ -145,7 +142,7 @@ async def get_dashboard_stats(db: AsyncSession = Depends(get_db)):
 @router.post("/kill-switch")
 async def toggle_kill_switch(payload: SafetyStateUpdate, db: AsyncSession = Depends(get_db)):
     """Triggers global emergency kill switch, pausing all running bots and closing open trades."""
-    GLOBAL_SAFETY_STATE["kill_switch_active"] = payload.active
+    safety_state.kill_switch_active = payload.active
     
     if payload.active:
         # 1. Pause all active bots
@@ -173,7 +170,7 @@ async def toggle_kill_switch(payload: SafetyStateUpdate, db: AsyncSession = Depe
 @router.post("/lock")
 async def toggle_bot_lock(payload: SafetyStateUpdate):
     """Locks/unlocks bot parameter configuration changes globally."""
-    GLOBAL_SAFETY_STATE["bot_lock_active"] = payload.active
+    safety_state.bot_lock_active = payload.active
     return {"status": "success", "bot_lock_active": payload.active}
 
 

@@ -3,7 +3,7 @@
 Status: reference
 Owner: platform engineering
 Audience: engineering and operations stakeholders
-Last reviewed: 2026-05-19
+Last reviewed: 2026-05-20
 Document class: reference
 
 This document contains a complete, granular, and fully-mapped index of all files in the **StockAI** repository. Every file listed here is hyperlinked with direct links to the physical workspace for seamless navigation and maintenance.
@@ -19,18 +19,28 @@ This document contains a complete, granular, and fully-mapped index of all files
 - [market_ai/data](#market_aidata)
 - [market_ai/db](#market_aidb)
 - [market_ai/features](#market_aifeatures)
+- [market_ai/forecasting](#market_aiforecasting)
+- [market_ai/forecasting/adapters](#market_aiforecastingadapters)
 - [market_ai/models](#market_aimodels)
 - [market_ai/monitoring](#market_aimonitoring)
 - [market_ai/news](#market_ainews)
 - [market_ai/notifications](#market_ainotifications)
 - [market_ai/playbooks](#market_aiplaybooks)
+- [market_ai/research](#market_airesearch)
+- [market_ai/research/adapters](#market_airesearchadapters)
 - [market_ai/reporting](#market_aireporting)
 - [market_ai/reports](#market_aireports)
 - [market_ai/risk](#market_airisk)
 - [market_ai/security](#market_aisecurity)
 - [market_ai/sentiment](#market_aisentiment)
 - [market_ai/signals](#market_aisignals)
+- [market_ai/storage](#market_aistorage)
+- [market_ai/storage/adapters](#market_aistorageadapters)
 - [market_ai/strategies](#market_aistrategies)
+- [market_ai/ta](#market_aita)
+- [market_ai/ta/adapters](#market_aitaadapters)
+- [market_ai/visualization](#market_aivisualization)
+- [market_ai/visualization/adapters](#market_aivisualizationadapters)
 - [monitoring](#monitoring)
 - [scratch](#scratch)
 - [scripts](#scripts)
@@ -152,6 +162,24 @@ This document contains a complete, granular, and fully-mapped index of all files
 | [costs.py](file:///d:/Stock%20Market/market_ai/backtesting/costs.py)<br>`market_ai/backtesting/costs.py` | 2470 | Contains definition: class TransactionCosts: |
 | [setup_tester.py](file:///d:/Stock%20Market/market_ai/backtesting/setup_tester.py)<br>`market_ai/backtesting/setup_tester.py` | 9698 | Setup Backtesting Engine. |
 | [walk_forward.py](file:///d:/Stock%20Market/market_ai/backtesting/walk_forward.py)<br>`market_ai/backtesting/walk_forward.py` | 7380 | Walk-forward backtesting engine. |
+| [benchmark.py](file:///d:/Stock%20Market/market_ai/backtesting/benchmark.py)<br>`market_ai/backtesting/benchmark.py` | — | Phase 49 benchmark harness. `BacktestBenchmark` runs available optional engines against a shared OHLCV/signal fixture and records timing plus standardized results. |
+
+## market_ai/forecasting
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/forecasting/__init__.py)<br>`market_ai/forecasting/__init__.py` | — | Phase 50 forecasting package. |
+
+## market_ai/forecasting/adapters
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/forecasting/adapters/__init__.py)<br>`market_ai/forecasting/adapters/__init__.py` | — | Public exports for optional forecasting and feature-extraction adapters. |
+| [base.py](file:///d:/Stock%20Market/market_ai/forecasting/adapters/base.py)<br>`market_ai/forecasting/adapters/base.py` | — | Phase 50 base contracts. `ForecastResult`, `EngineAvailability`, forecasting and feature-extraction protocols and fail-closed ABCs. |
+| [statsmodels_adapter.py](file:///d:/Stock%20Market/market_ai/forecasting/adapters/statsmodels_adapter.py)<br>`market_ai/forecasting/adapters/statsmodels_adapter.py` | — | Fail-closed ARIMA forecasting adapter for `statsmodels`. |
+| [prophet_adapter.py](file:///d:/Stock%20Market/market_ai/forecasting/adapters/prophet_adapter.py)<br>`market_ai/forecasting/adapters/prophet_adapter.py` | — | Fail-closed seasonal forecasting adapter for `prophet`. |
+| [tsfresh_adapter.py](file:///d:/Stock%20Market/market_ai/forecasting/adapters/tsfresh_adapter.py)<br>`market_ai/forecasting/adapters/tsfresh_adapter.py` | — | Fail-closed automated feature extraction adapter for `tsfresh`. |
+| [registry.py](file:///d:/Stock%20Market/market_ai/forecasting/adapters/registry.py)<br>`market_ai/forecasting/adapters/registry.py` | — | Forecast and feature-extraction registries. Priority: `statsmodels > prophet`; `tsfresh` singleton registry. |
 
 ## market_ai/data
 
@@ -183,6 +211,7 @@ This document contains a complete, granular, and fully-mapped index of all files
 | [source_router.py](file:///d:/Stock%20Market/market_ai/data/sources/source_router.py)<br>`market_ai/data/sources/source_router.py` | 6545 | Source router — unified dispatch by asset_type. |
 | [yahoo_client.py](file:///d:/Stock%20Market/market_ai/data/sources/yahoo_client.py)<br>`market_ai/data/sources/yahoo_client.py` | 3075 | Yahoo Finance / yfinance data client. |
 | [zerodha_client.py](file:///d:/Stock%20Market/market_ai/data/sources/zerodha_client.py)<br>`market_ai/data/sources/zerodha_client.py` | 2863 | Zerodha Kite Connect client stub. |
+| [provider_catalog.py](file:///d:/Stock%20Market/market_ai/data/sources/provider_catalog.py)<br>`market_ai/data/sources/provider_catalog.py` | — | Phase 47 multi-source provider catalog. `ToolSpec` dataclass, `PROVIDER_CATALOG` registry of 40+ tools with market/phase metadata, `check_provider_availability()` for runtime import checks. |
 | [training_audit.py](file:///d:/Stock%20Market/market_ai/data/training_audit.py)<br>`market_ai/data/training_audit.py` | 12344 | Offline training-cache quality audits. |
 | [training_store.py](file:///d:/Stock%20Market/market_ai/data/training_store.py)<br>`market_ai/data/training_store.py` | 13372 | Contains definition: def canonicalize_timestamp_for_timeframe(timestamp, timeframe: str) -> pd.Timestamp: |
 | [validation.py](file:///d:/Stock%20Market/market_ai/data/validation.py)<br>`market_ai/data/validation.py` | 4069 | Contains definition: def validate_ohlcv_quality(ohlcv: pd.DataFrame, symbol: Optional[str] = None) -> dict: |
@@ -214,6 +243,22 @@ This document contains a complete, granular, and fully-mapped index of all files
 | [technical.py](file:///d:/Stock%20Market/market_ai/features/technical.py)<br>`market_ai/features/technical.py` | 8169 | Technical indicators builder using pandas-ta-classic. |
 | [trend_volume.py](file:///d:/Stock%20Market/market_ai/features/trend_volume.py)<br>`market_ai/features/trend_volume.py` | 6075 | Contains definition: def compute_adx(high: pd.Series, low: pd.Series, close: pd.Series, period: int = 14, symbol: Optional[str] = None) -> pd.DataFrame: |
 | [volatility_oscillators.py](file:///d:/Stock%20Market/market_ai/features/volatility_oscillators.py)<br>`market_ai/features/volatility_oscillators.py` | 3985 | Contains definition: def compute_rsi(prices: pd.Series, period: int = 14, symbol: Optional[str] = None) -> pd.Series: |
+
+## market_ai/research
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/research/__init__.py)<br>`market_ai/research/__init__.py` | — | Phase 50 ML research profile package. |
+
+## market_ai/research/adapters
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/research/adapters/__init__.py)<br>`market_ai/research/adapters/__init__.py` | — | Public exports for optional ML research adapters. |
+| [base.py](file:///d:/Stock%20Market/market_ai/research/adapters/base.py)<br>`market_ai/research/adapters/base.py` | — | Phase 50 research contracts. `ResearchResult`, `EngineAvailability`, research protocol and fail-closed ABC. |
+| [mlfinlab_adapter.py](file:///d:/Stock%20Market/market_ai/research/adapters/mlfinlab_adapter.py)<br>`market_ai/research/adapters/mlfinlab_adapter.py` | — | Fail-closed research adapter for `mlfinlab`-gated experiments. |
+| [pycaret_adapter.py](file:///d:/Stock%20Market/market_ai/research/adapters/pycaret_adapter.py)<br>`market_ai/research/adapters/pycaret_adapter.py` | — | Fail-closed low-code experiment adapter for `pycaret`. |
+| [registry.py](file:///d:/Stock%20Market/market_ai/research/adapters/registry.py)<br>`market_ai/research/adapters/registry.py` | — | Research engine registry. Priority: `mlfinlab > pycaret`. |
 
 ## market_ai/models
 
@@ -313,7 +358,56 @@ This document contains a complete, granular, and fully-mapped index of all files
 | [news_integrator.py](file:///d:/Stock%20Market/market_ai/strategies/news_integrator.py)<br>`market_ai/strategies/news_integrator.py` | 5187 | News + Technical Integration Engine. |
 | [setup_engine.py](file:///d:/Stock%20Market/market_ai/strategies/setup_engine.py)<br>`market_ai/strategies/setup_engine.py` | 8552 | Trading Setup Playbook Engine. |
 
-## monitoring
+## market_ai/storage
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/storage/__init__.py)<br>`market_ai/storage/__init__.py` | — | Top-level package init for the optional storage tier. |
+
+## market_ai/storage/adapters
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/storage/adapters/__init__.py)<br>`market_ai/storage/adapters/__init__.py` | — | Package exports: `AdapterAvailability`, `DuckDBAdapter`, `OptionalStorageAdapter`, `ParquetExporter`, `StorageAdapter`. |
+| [base.py](file:///d:/Stock%20Market/market_ai/storage/adapters/base.py)<br>`market_ai/storage/adapters/base.py` | — | `AdapterAvailability` frozen dataclass; `StorageAdapter` `@runtime_checkable` Protocol; `OptionalStorageAdapter` ABC with fail-closed `require_available()`, index round-trip helpers. |
+| [duckdb_adapter.py](file:///d:/Stock%20Market/market_ai/storage/adapters/duckdb_adapter.py)<br>`market_ai/storage/adapters/duckdb_adapter.py` | — | Phase 48 DuckDB read/write adapter. Fail-closed when `duckdb` is not installed. SQL injection protection via double-quote identifier escaping. |
+| [parquet_exporter.py](file:///d:/Stock%20Market/market_ai/storage/adapters/parquet_exporter.py)<br>`market_ai/storage/adapters/parquet_exporter.py` | — | Phase 48 Parquet file export/import adapter. Available if either `pyarrow` or `fastparquet` is installed (`any()` check). |
+
+## market_ai/ta
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/ta/__init__.py)<br>`market_ai/ta/__init__.py` | — | TA engine plugin registry package exports. |
+| [registry.py](file:///d:/Stock%20Market/market_ai/ta/registry.py)<br>`market_ai/ta/registry.py` | — | Phase 49 `TAEngineRegistry`: priority-ordered resolution (talib > pandas_ta > pandas_ta_classic), `get_default_registry()`, `availability_report()`. |
+
+## market_ai/ta/adapters
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/ta/adapters/__init__.py)<br>`market_ai/ta/adapters/__init__.py` | — | Adapter subpackage exports: `EngineAvailability`, `TAEngineAdapter`, `OptionalTAEngineAdapter`, `PandasTAClassicAdapter`, `PandasTAAdapter`, `TALibAdapter`. |
+| [base.py](file:///d:/Stock%20Market/market_ai/ta/adapters/base.py)<br>`market_ai/ta/adapters/base.py` | — | `EngineAvailability` dataclass; `TAEngineAdapter` `@runtime_checkable` Protocol (ema, sma, rsi, bbands, atr, macd); `OptionalTAEngineAdapter` ABC with fail-closed `require_available()`. |
+| [pandas_ta_classic_adapter.py](file:///d:/Stock%20Market/market_ai/ta/adapters/pandas_ta_classic_adapter.py)<br>`market_ai/ta/adapters/pandas_ta_classic_adapter.py` | — | Adapter wrapping `pandas_ta_classic` (current project default). |
+| [pandas_ta_adapter.py](file:///d:/Stock%20Market/market_ai/ta/adapters/pandas_ta_adapter.py)<br>`market_ai/ta/adapters/pandas_ta_adapter.py` | — | Adapter wrapping the `pandas_ta` community fork. Normalises column naming to the shared tuple contract. |
+| [talib_adapter.py](file:///d:/Stock%20Market/market_ai/ta/adapters/talib_adapter.py)<br>`market_ai/ta/adapters/talib_adapter.py` | — | Adapter wrapping the optional TA-Lib C extension. Fail-closed when `talib` is not installed. |
+
+## market_ai/visualization
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/visualization/__init__.py)<br>`market_ai/visualization/__init__.py` | — | Phase 50 visualization profile package. |
+
+## market_ai/visualization/adapters
+
+| File Path | Size (Bytes) | Description & Role in Architecture |
+| :--- | :--- | :--- |
+| [__init__.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/__init__.py)<br>`market_ai/visualization/adapters/__init__.py` | — | Public exports for optional visualization backend adapters. |
+| [base.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/base.py)<br>`market_ai/visualization/adapters/base.py` | — | Phase 50 visualization contracts. `VisualizationAdapter` protocol and fail-closed ABC. |
+| [plotly_adapter.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/plotly_adapter.py)<br>`market_ai/visualization/adapters/plotly_adapter.py` | — | Interactive Plotly figures for candlestick, line, and bar views. |
+| [bokeh_adapter.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/bokeh_adapter.py)<br>`market_ai/visualization/adapters/bokeh_adapter.py` | — | Bokeh figure backend for chart rendering. |
+| [dash_adapter.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/dash_adapter.py)<br>`market_ai/visualization/adapters/dash_adapter.py` | — | Dash application wrapper around Plotly charts. |
+| [streamlit_adapter.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/streamlit_adapter.py)<br>`market_ai/visualization/adapters/streamlit_adapter.py` | — | Streamlit descriptor adapter for script-context rendering. |
+| [panel_adapter.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/panel_adapter.py)<br>`market_ai/visualization/adapters/panel_adapter.py` | — | Panel pane backend for composable analytical layouts. |
+| [registry.py](file:///d:/Stock%20Market/market_ai/visualization/adapters/registry.py)<br>`market_ai/visualization/adapters/registry.py` | — | Visualization backend registry. Priority: `plotly > bokeh > dash > streamlit > panel`. |
 
 | File Path | Size (Bytes) | Description & Role in Architecture |
 | :--- | :--- | :--- |
@@ -510,3 +604,22 @@ This document contains a complete, granular, and fully-mapped index of all files
 | [test_ssrf_protection.py](file:///d:/Stock%20Market/tests/unit/test_ssrf_protection.py)<br>`tests/unit/test_ssrf_protection.py` | 2677 | Unit tests for SSRF protection utilities. |
 | [test_technical_indicators.py](file:///d:/Stock%20Market/tests/unit/test_technical_indicators.py)<br>`tests/unit/test_technical_indicators.py` | 3772 | Unit tests — technical indicator computation. |
 | [test_walk_forward_engine.py](file:///d:/Stock%20Market/tests/unit/test_walk_forward_engine.py)<br>`tests/unit/test_walk_forward_engine.py` | 1177 | Contains definition: class StubModel: |
+| [test_phase_47_provider_catalog.py](file:///d:/Stock%20Market/tests/unit/test_phase_47_provider_catalog.py)<br>`tests/unit/test_phase_47_provider_catalog.py` | — | Phase 47 unit tests: provider catalog integrity, availability reporting, capability matrix. |
+| [test_training_store_storage_adapters.py](file:///d:/Stock%20Market/tests/unit/test_training_store_storage_adapters.py)<br>`tests/unit/test_training_store_storage_adapters.py` | — | Phase 48 unit tests: `TrainingDataStore` opt-in Parquet/DuckDB adapter seam. |
+| [test_training_audit_storage_adapters.py](file:///d:/Stock%20Market/tests/unit/test_training_audit_storage_adapters.py)<br>`tests/unit/test_training_audit_storage_adapters.py` | — | Phase 48 unit tests: `TrainingCacheAuditor` snapshot audit helpers. |
+| [test_audit_training_cache_script.py](file:///d:/Stock%20Market/tests/unit/test_audit_training_cache_script.py)<br>`tests/unit/test_audit_training_cache_script.py` | — | Phase 48 unit tests: `scripts/audit_training_cache.py` `--snapshot-backend` orchestration. |
+| [storage/__init__.py](file:///d:/Stock%20Market/tests/unit/storage/__init__.py)<br>`tests/unit/storage/__init__.py` | 0 | Storage adapter test package. |
+| [storage/test_adapter_contract.py](file:///d:/Stock%20Market/tests/unit/storage/test_adapter_contract.py)<br>`tests/unit/storage/test_adapter_contract.py` | — | Phase 48 contract tests: fail-closed behaviour and availability reporting for DuckDB and Parquet adapters. |
+| [storage/test_parquet_roundtrip.py](file:///d:/Stock%20Market/tests/unit/storage/test_parquet_roundtrip.py)<br>`tests/unit/storage/test_parquet_roundtrip.py` | — | Phase 48 roundtrip tests: row-count, schema, timezone, ordering fidelity for Parquet exporter. |
+| [ta/__init__.py](file:///d:/Stock%20Market/tests/unit/ta/__init__.py)<br>`tests/unit/ta/__init__.py` | 0 | TA engine adapter test package. |
+| [ta/test_ta_engine_contract.py](file:///d:/Stock%20Market/tests/unit/ta/test_ta_engine_contract.py)<br>`tests/unit/ta/test_ta_engine_contract.py` | — | Phase 49 contract tests: fail-closed behaviour, priority resolution, named engine lookup, availability report for TA engine registry. |
+| [ta/test_indicator_parity.py](file:///d:/Stock%20Market/tests/unit/ta/test_indicator_parity.py)<br>`tests/unit/ta/test_indicator_parity.py` | — | Phase 49 gate tests: EMA and RSI parity checks across optional TA engines with graceful skips when dependencies are absent. |
+| [backtesting/__init__.py](file:///d:/Stock%20Market/tests/unit/backtesting/__init__.py)<br>`tests/unit/backtesting/__init__.py` | 0 | Backtesting adapter test package. |
+| [backtesting/test_backtest_engine_contract.py](file:///d:/Stock%20Market/tests/unit/backtesting/test_backtest_engine_contract.py)<br>`tests/unit/backtesting/test_backtest_engine_contract.py` | — | Phase 49 contract tests for optional backtesting adapters and priority resolution. |
+| [backtesting/test_benchmark_harness.py](file:///d:/Stock%20Market/tests/unit/backtesting/test_benchmark_harness.py)<br>`tests/unit/backtesting/test_benchmark_harness.py` | — | Phase 49 benchmark harness and consistency gate tests. |
+| [forecasting/__init__.py](file:///d:/Stock%20Market/tests/unit/forecasting/__init__.py)<br>`tests/unit/forecasting/__init__.py` | 0 | Forecasting adapter test package. |
+| [forecasting/test_forecasting_adapter_contract.py](file:///d:/Stock%20Market/tests/unit/forecasting/test_forecasting_adapter_contract.py)<br>`tests/unit/forecasting/test_forecasting_adapter_contract.py` | — | Phase 50 contract tests for fail-closed forecasting and feature-extraction registries and adapters. |
+| [research/__init__.py](file:///d:/Stock%20Market/tests/unit/research/__init__.py)<br>`tests/unit/research/__init__.py` | 0 | ML research adapter test package. |
+| [research/test_research_adapter_contract.py](file:///d:/Stock%20Market/tests/unit/research/test_research_adapter_contract.py)<br>`tests/unit/research/test_research_adapter_contract.py` | — | Phase 50 contract tests for fail-closed ML research adapters and registry priority. |
+| [visualization/__init__.py](file:///d:/Stock%20Market/tests/unit/visualization/__init__.py)<br>`tests/unit/visualization/__init__.py` | 0 | Visualization adapter test package. |
+| [visualization/test_visualization_adapter_contract.py](file:///d:/Stock%20Market/tests/unit/visualization/test_visualization_adapter_contract.py)<br>`tests/unit/visualization/test_visualization_adapter_contract.py` | — | Phase 50 compatibility tests for optional visualization backend adapters and registry behaviour. |

@@ -132,3 +132,26 @@ Phase 47 is complete and Phase 48 implementation can start.
 
 - Add an explicit storage-backed maintenance workflow only if a later slice needs a concrete non-audit consumer.
 - Keep future adapter work optional and bounded to a real call site.
+
+## Slice 4 Delivered (2026-05-20)
+
+- Added a concrete storage-backed maintenance workflow in `scripts/audit_training_cache.py`:
+	- `--snapshot-backend` option: `none | parquet | duckdb`
+	- `--snapshot-dir` for Parquet snapshot output
+	- `--snapshot-duckdb-path` for DuckDB-backed snapshot audits
+- Added helper functions for bounded maintenance orchestration:
+	- `_audit_reports(...)`
+	- `_snapshot_table_name(...)`
+- Maintained default behavior:
+	- `--snapshot-backend=none` preserves the existing audit path unchanged
+	- optional backends remain additive and fail-closed
+- Added focused script-level unit tests:
+	- `tests/unit/test_audit_training_cache_script.py`
+- Validation summary:
+	- targeted ruff: passed
+	- targeted tests: passed (11 passed)
+
+### Next Slice Queue
+
+- Pause further storage-surface expansion until a concrete production consumer requires it.
+- If needed, add one bounded integration path in a research workflow before considering any broader storage refactor.

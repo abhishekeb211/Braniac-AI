@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from datetime import datetime
 
 
 def _ensure_docx() -> None:
@@ -194,6 +195,25 @@ def _table(doc: Document, headers: list[str],
     doc.add_paragraph()
 
 
+def _image(doc: Document, rel_path: str, caption: str,
+           width: float = 6.3) -> None:
+    """Add a centered screenshot with a compact caption."""
+    image_path = Path(__file__).parent.parent / rel_path
+    if not image_path.exists():
+        _body(doc, f"Evidence image unavailable: {rel_path}")
+        return
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = p.add_run()
+    run.add_picture(str(image_path), width=Inches(width))
+
+    cap = doc.add_paragraph()
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = cap.add_run(f"{caption} Source: {rel_path}")
+    _font(r, Pt(9), italic=True, color=GREY)
+
+
 def _toc_line(doc: Document, num: str, title: str,
               sub: bool = False) -> None:
     p = doc.add_paragraph()
@@ -300,19 +320,26 @@ def _toc(doc: Document) -> None:
 
     entries = [
         ("1", "Executive Summary", False),
+        ("1.1", "What the Project Is", True),
+        ("1.2", "Why the Project Exists", True),
+        ("1.3", "Architecture-First Design Principles", True),
+        ("1.4", "Key Metrics at a Glance", True),
         ("2", "Platform Overview and Product Boundary", False),
-        ("2.1", "What StockAI Is", True),
-        ("2.2", "What StockAI Is Not", True),
+        ("2.1", "Product Boundary and Non-Goals", True),
+        ("2.2", "Core User Workflow Model", True),
         ("2.3", "Safety Guardrails", True),
         ("3", "System Architecture", False),
-        ("3.1", "Runtime Container Stack", True),
-        ("3.2", "API Surface", True),
-        ("3.3", "Core Module Layers", True),
-        ("3.4", "Data and Storage Design", True),
-        ("3.5", "Background Processing and Pipeline", True),
+        ("3.1", "End-to-End Data and Signal Lifecycle", True),
+        ("3.2", "Runtime Container Stack", True),
+        ("3.3", "API Surface", True),
+        ("3.4", "Core Module Layers", True),
+        ("3.5", "Data and Storage Design", True),
+        ("3.6", "Background Processing and Pipeline", True),
+        ("3.7", "Visual Evidence and Service Entry Points", True),
         ("4", "Implementation Status", False),
         ("4.1", "Completed Phases (1–15)", True),
         ("4.2", "Feature Coverage Summary", True),
+        ("4.3", "User-Facing Evidence Views", True),
         ("5", "Operational Health and Audit", False),
         ("5.1", "Audit Snapshot (May 2026)", True),
         ("5.2", "Latency Benchmark", True),
@@ -321,24 +348,23 @@ def _toc(doc: Document) -> None:
         ("6.1", "Safety Guards", True),
         ("6.2", "Authentication and RBAC", True),
         ("6.3", "Network Segregation", True),
+        ("6.4", "Governance and Release-Gate Integration", True),
         ("7", "Data Ingestion and Coverage", False),
         ("7.1", "Ingestion Schedule", True),
         ("7.2", "Data Sources", True),
         ("8", "Machine Learning and Model Governance", False),
         ("8.1", "Model Families", True),
         ("8.2", "Retraining Pipeline", True),
-        ("9", "Enterprise Documentation", False),
+        ("9", "Enterprise Documentation, Frontend, and Reporting", False),
         ("9.1", "Documentation Compliance", True),
         ("9.2", "Canonical Source Map", True),
+        ("9.3", "Reporting Surface and Runtime Dimensions", True),
+        ("9.4", "Results PNG Evidence and Descriptions", True),
         ("10", "Known Issues and Risk Register", False),
         ("11", "30 / 60 / 90 Day Recommendations", False),
         ("11.1", "Next 30 Days", True),
         ("11.2", "Next 60 Days", True),
         ("11.3", "Next 90 Days", True),
-        ("12", "Metrics Appendix and Evidence Sources", False),
-        ("12.1", "Primary Evidence Sources", True),
-        ("12.2", "Reporting Dimensions Available from Runtime", True),
-        ("12.3", "Service Access URLs", True),
     ]
     for num, title, sub in entries:
         _toc_line(doc, num, title, sub=sub)
@@ -373,7 +399,49 @@ def _ch1(doc: Document) -> None:
         "config/settings.py that cannot be bypassed without explicit multi-step configuration changes.",
     )
 
-    _h2(doc, "1.1  Key Metrics at a Glance")
+    _h2(doc, "1.1  What the Project Is")
+    _body(
+        doc,
+        "StockAI is a research operating system for repeatable, audit-backed market analysis. "
+        "It unifies ingestion, quality controls, feature and pattern construction, setup scoring, "
+        "backtesting, model ranking, explainable signal generation, simulation, and reporting into "
+        "a single architecture so analysis quality does not depend on ad-hoc manual steps.",
+    )
+    _body(
+        doc,
+        "The system converts noisy market inputs into structured research artifacts with clear lineage. "
+        "Each stage persists outputs and audit metadata so stakeholders can verify where conclusions "
+        "came from, which controls were active, and what evidence supported each recommendation.",
+    )
+
+    _h2(doc, "1.2  Why the Project Exists")
+    _body(
+        doc,
+        "The project addresses a core engineering problem: fragmented analytics workflows across scripts, "
+        "notebooks, and disconnected tools produced inconsistent results and weak governance. "
+        "StockAI introduces a deterministic, orchestrated lifecycle that makes outputs reproducible, "
+        "reviewable, and operationally accountable.",
+    )
+    _body(
+        doc,
+        "A second purpose is controlled innovation under strict risk boundaries. The platform enables "
+        "rapid improvement of research logic and model governance while preserving fail-closed execution "
+        "controls that block live trade routing by default.",
+    )
+
+    _h2(doc, "1.3  Architecture-First Design Principles")
+    _table(doc,
+        ["Principle", "Rationale", "Implementation"],
+        [
+            ["Safety before automation", "Avoid unintended live execution", "Hard-blocked money flags, kill-switch defaults, explicit environment confirmation"],
+            ["Deterministic pipeline", "Ensure reproducible output", "Scheduled orchestration, idempotent reruns, persisted stage artifacts"],
+            ["Explainability first", "Keep human review meaningful", "Evidence-backed signal construction and rejection reason contracts"],
+            ["Quality-gated progression", "Stop bad state propagation", "OHLCV validation and stale/incomplete data blocking"],
+            ["Operational observability", "Support accountability and debugging", "Metrics, audit logs, deep health probes, report metadata lineage"],
+        ],
+    )
+
+    _h2(doc, "1.4  Key Metrics at a Glance")
     _table(doc,
         ["Metric", "Value", "Status"],
         [
@@ -390,6 +458,12 @@ def _ch1(doc: Document) -> None:
             ["Real-Money Trading", "DISABLED (hard-gated)", "Enforced"],
         ],
     )
+    _body(
+        doc,
+        "Evidence note: quantitative values are the latest validated audit snapshot published in "
+        "docs/PLATFORM_AUDIT_LOG.md for 2026-05-11. They are operational sandbox metrics, "
+        "not live brokerage or profit-performance claims.",
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -405,26 +479,46 @@ def _ch2(doc: Document) -> None:
         "product. The product boundary is defined and enforced at multiple layers of the system.",
     )
 
-    _h2(doc, "2.1  What StockAI Is")
-    for item in [
-        "A technical-analysis research and signal generation platform for personal and internal use.",
-        "A paper-trading simulation environment with low-risk automated bots.",
-        "A backtesting and walk-forward validation engine for historical setup performance.",
-        "A daily intelligence reporting system with ML-ranked signals.",
-        "An operational monitoring platform with Prometheus metrics and Grafana dashboards.",
-        "A multi-asset coverage platform: India equities, US equities, cryptocurrency, global indices.",
-    ]:
-        _bullet(doc, item)
+    _h2(doc, "2.1  Product Boundary and Non-Goals")
+    _body(
+        doc,
+        "StockAI produces research intelligence and simulation artifacts, not broker execution. "
+        "Its contract is to improve decision quality through explainable, evidence-backed analysis "
+        "while keeping final action authority with human operators.",
+    )
+    _body(
+        doc,
+        "This boundary is architectural rather than purely policy-driven. Runtime configuration, "
+        "service contracts, and release gates are designed so research workflows remain available "
+        "while live execution paths stay disabled unless multiple explicit controls are changed.",
+    )
 
-    _h2(doc, "2.2  What StockAI Is Not")
-    for item in [
-        "A live broker execution platform. No real orders are placed through this system.",
-        "A personalised investment advisory service.",
-        "A guaranteed-profit signal service.",
-        "A platform for public redistribution of exchange data or proprietary news content.",
-        "A production brokerage terminal — the full trading specification (docs/FULL_TRADING_PLATFORM_SPECIFICATION.md) describes a future product, not the current implementation.",
-    ]:
-        _bullet(doc, item)
+    _h2(doc, "2.2  Core User Workflow Model")
+    _body(
+        doc,
+        "The user workflow is a sequence of accountable handoffs: ingest and validate data, build "
+        "features and patterns, evaluate setups and risk-reward, fuse technical and sentiment evidence, "
+        "publish explainable signals, and consume outputs through reports, dashboards, and audits.",
+    )
+    _body(
+        doc,
+        "This model supports both scheduled automation and on-demand investigation. Teams can run "
+        "daily platform cycles while drilling into symbol-level diagnostics, quality status, and "
+        "decision rationale when anomalies or strategy questions arise.",
+    )
+
+    _table(doc,
+        ["Current Capability", "Boundary"],
+        [
+            ["Research signals and setup candidates", "Human review only"],
+            ["Paper-trading simulation", "Enabled with low-risk controls"],
+            ["Backtesting and walk-forward validation", "Historical analysis only"],
+            ["Daily intelligence reports", "Internal use"],
+            ["Real-money order routing", "Disabled by safety gates"],
+            ["Personalized financial advice", "Out of scope"],
+            ["Exchange/news data redistribution", "Out of scope unless licensed"],
+        ],
+    )
 
     _h2(doc, "2.3  Safety Guardrails (Current State)")
     _table(doc,
@@ -457,7 +551,26 @@ def _ch3(doc: Document) -> None:
         "backend services communicate exclusively over an isolated private Docker bridge network.",
     )
 
-    _h2(doc, "3.1  Runtime Container Stack")
+    _h2(doc, "3.1  End-to-End Data and Signal Lifecycle")
+    _body(
+        doc,
+        "The architecture is a staged lifecycle that transforms raw market inputs into explainable "
+        "research outputs. Each stage has bounded responsibility, durable outputs, and explicit "
+        "failure behavior to prevent silent propagation of invalid state.",
+    )
+    _table(doc,
+        ["Stage", "Responsibilities", "Persistence and Controls"],
+        [
+            ["Ingestion and routing", "Resolve symbols, enforce compliance, fetch from provider graph", "Source attempts audited; unsupported paths blocked"],
+            ["Quality and normalization", "Validate OHLCV integrity, freshness, action adjustments", "Quality state can block downstream signal/paper-trade generation"],
+            ["Features and patterns", "Compute indicators, derived features, pattern events", "Artifacts persisted for deterministic reruns"],
+            ["Setup and backtest", "Checklist scoring, risk-reward checks, walk-forward evaluation", "Promotion and confidence tied to historical evidence"],
+            ["Signal fusion and explanation", "Combine technical, sentiment, and performance evidence", "Signal payload includes explainable reason and rejection semantics"],
+            ["Reporting and operations", "Generate reports, metrics, audits, and health state", "Monitoring and backup pipelines close operational feedback loop"],
+        ],
+    )
+
+    _h2(doc, "3.2  Runtime Container Stack")
     _table(doc,
         ["Service", "Role", "Network", "Host Port"],
         [
@@ -477,7 +590,7 @@ def _ch3(doc: Document) -> None:
         ],
     )
 
-    _h2(doc, "3.2  API Surface")
+    _h2(doc, "3.3  API Surface")
     _body(
         doc,
         "The FastAPI application is assembled in services/api/main.py with CORS, gzip compression, "
@@ -508,7 +621,7 @@ def _ch3(doc: Document) -> None:
         ],
     )
 
-    _h2(doc, "3.3  Core Module Layers")
+    _h2(doc, "3.4  Core Module Layers")
     _table(doc,
         ["Layer", "Key Modules", "Main Responsibilities"],
         [
@@ -529,7 +642,7 @@ def _ch3(doc: Document) -> None:
         ],
     )
 
-    _h2(doc, "3.4  Data and Storage Design")
+    _h2(doc, "3.5  Data and Storage Design")
     _body(
         doc,
         "The canonical online store is PostgreSQL + TimescaleDB. The ORM model list in "
@@ -554,7 +667,7 @@ def _ch3(doc: Document) -> None:
         "market_ai/data/training_store.py and the audit/repair scripts.",
     )
 
-    _h2(doc, "3.5  Background Processing and Pipeline")
+    _h2(doc, "3.6  Background Processing and Pipeline")
     _body(
         doc,
         "Celery is configured in services/worker/celery_app.py with Redis as both broker and "
@@ -582,6 +695,24 @@ def _ch3(doc: Document) -> None:
             ["run-pipeline-once", "run_pipeline_once", "On-demand / scheduled"],
         ],
     )
+    _h2(doc, "3.7  Visual Evidence and Service Entry Points")
+    _image(
+        doc,
+        "results/01_dashboard.png",
+        "Figure 3.1 - Research dashboard showing the main analyst workspace, market index side rail, and sandbox status.",
+    )
+    _table(doc,
+        ["Service", "URL", "Purpose"],
+        [
+            ["API + Swagger UI", "http://localhost:8000/docs", "FastAPI REST API interactive documentation"],
+            ["Frontend Dashboard", "http://localhost:3005", "Vanilla JS/CSS research dashboard"],
+            ["Grafana Dashboards", "http://localhost:3002", "Operational monitoring dashboards"],
+            ["MLflow Tracking", "http://localhost:5001", "Model registry and experiment tracking UI"],
+            ["MinIO Console", "http://localhost:9001", "S3-compatible artifact and report storage console"],
+            ["Flower Worker Monitor", "http://localhost:5555", "Celery worker and task queue monitoring"],
+            ["Prometheus Metrics", "http://localhost:9090", "Raw metric scraper and query interface"],
+        ],
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -596,6 +727,17 @@ def _ch4(doc: Document) -> None:
         "All fifteen MVP implementation phases have been completed as of May 2026. "
         "The following tables summarise the phase history and feature coverage across "
         "the full platform scope.",
+    )
+    _body(
+        doc,
+        "Implementation status in this report is treated as verifiable runtime capability, not "
+        "feature declaration. A capability is considered mature only when it has module ownership, "
+        "observable execution behavior, durable outputs, and alignment with operational gates.",
+    )
+    _body(
+        doc,
+        "This chapter therefore combines phase progression, feature matrices, and user-facing "
+        "evidence surfaces to show implementation depth from backend contract to operator workflow.",
     )
 
     _h2(doc, "4.1  Completed Phases")
@@ -650,6 +792,38 @@ def _ch4(doc: Document) -> None:
             ["Training Cache", "Full", "SQLite offline cache, audit/repair scripts, readiness gate in health runner"],
         ],
     )
+    _h2(doc, "4.3  User-Facing Evidence Views")
+    _body(
+        doc,
+        "Phase expansion entries are interpreted as contract-safe extension of existing architecture. "
+        "Optional adapters and provider growth are introduced in fail-closed mode so baseline runtime "
+        "stability remains intact while analytical capability broadens.",
+    )
+    _body(
+        doc,
+        "The screenshots below show the implemented frontend surfaces that correspond to the "
+        "feature coverage table. They are included here as chapter evidence rather than as a separate evidence section.",
+    )
+    _image(
+        doc,
+        "results/02_assets.png",
+        "Figure 4.1 - Asset registry and on-demand price ingester for multi-asset coverage.",
+    )
+    _image(
+        doc,
+        "results/04_automation_bots.png",
+        "Figure 4.2 - Automation and bot management screen with simulated strategy controls.",
+    )
+    _image(
+        doc,
+        "results/05_ai_alerts.png",
+        "Figure 4.3 - AI alerts ledger for persisted research-signal telemetry.",
+    )
+    _image(
+        doc,
+        "results/06_paper_trades.png",
+        "Figure 4.4 - Paper trading tracker with low-risk guard state and simulated PnL cards.",
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -664,6 +838,18 @@ def _ch5(doc: Document) -> None:
         "The following health metrics were captured from a live container environment "
         "during the last published audit (2026-05-11). All values represent directly measured "
         "readings from the operational sandbox. Source: docs/PLATFORM_AUDIT_LOG.md.",
+    )
+    _body(
+        doc,
+        "Operational health is evaluated as controlled correctness under mixed workloads, not only "
+        "service uptime. A healthy posture requires acceptable latency, queue stability, intact safety "
+        "controls, and successful quality/governance gate execution.",
+    )
+    _body(
+        doc,
+        "Audit values in this chapter are point-in-time measurements and should be interpreted as "
+        "sandbox evidence snapshots, not forward guarantees. Refresh cadence is required after major "
+        "dependency or workflow changes.",
     )
 
     _h2(doc, "5.1  Audit Snapshot (May 2026)")
@@ -715,6 +901,25 @@ def _ch5(doc: Document) -> None:
         "Docker integration gate (--scope full) — full stack smoke tests via docker-compose.integration.yml",
     ]:
         _bullet(doc, gate)
+    _image(
+        doc,
+        "results/08_system.png",
+        "Figure 5.1 - System health monitor showing database, Redis, MinIO, paper-trading, and broker safety state.",
+    )
+    _table(doc,
+        ["Evidence Source", "File / Location", "Data Provided"],
+        [
+            ["Project health gate", "scripts/project_health.py", "Gate status, pass/fail behavior, and local release checks"],
+            ["Platform audit snapshot", "docs/PLATFORM_AUDIT_LOG.md", "Validated May 2026 asset, latency, and health metrics"],
+            ["Safety enforcement", "config/settings.py", "Runtime guard flags and validate_safety_gates() behavior"],
+            ["Database schema", "market_ai/db/models.py", "Tables for signals, reports, audit logs, paper trades, and governance"],
+        ],
+    )
+    _body(
+        doc,
+        "Expected sandbox warnings are tracked as explicit residual risk metadata so teams can "
+        "distinguish known environment constraints from genuine regressions during release review.",
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -724,6 +929,17 @@ def _ch5(doc: Document) -> None:
 def _ch6(doc: Document) -> None:
     _page_break(doc)
     _h1(doc, "Chapter 6 — Security and Safety Posture")
+    _body(
+        doc,
+        "Security and safety are implemented as layered architecture controls rather than single-point "
+        "protections. Identity boundaries, network isolation, ingestion hardening, and runtime policy "
+        "validators work together to preserve the research-only operating model.",
+    )
+    _body(
+        doc,
+        "The platform favors deny-by-default semantics on execution-sensitive paths. This keeps safety "
+        "state explicit, observable, and auditable while allowing continuous research and simulation workflows.",
+    )
 
     _h2(doc, "6.1  Safety Guards")
     _body(
@@ -767,6 +983,14 @@ def _ch6(doc: Document) -> None:
     ]:
         _bullet(doc, item)
 
+    _h2(doc, "6.4  Governance and Release-Gate Integration")
+    _body(
+        doc,
+        "Security and safety posture is continuously re-validated by project health gates, not left as "
+        "static documentation. Linting, tests, configuration safety, and training-cache integrity checks "
+        "run together to prevent policy drift between design intent and executable release criteria.",
+    )
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Chapter 7 — Data Ingestion and Coverage
@@ -780,6 +1004,18 @@ def _ch7(doc: Document) -> None:
         "Data ingestion is fully automated via Celery Beat scheduled tasks. All timestamps are "
         "normalised to UTC and stored with both a source-originated timestamp and a system fetch "
         "timestamp (double-timestamp model) to prevent look-ahead bias in ML feature computation.",
+    )
+    _body(
+        doc,
+        "Ingestion operates as a policy-aware orchestration layer: symbol resolution, market-calendar "
+        "logic, provider routing, and compliance checks execute before downstream acceptance. "
+        "This prevents invalid or policy-incompatible data from contaminating research pipelines.",
+    )
+    _body(
+        doc,
+        "Reliability is implemented through explicit failure semantics and persisted source-attempt "
+        "metadata. Unsupported symbols, empty provider payloads, and quality-gated failures are "
+        "recorded with traceable outcomes rather than silently coerced into success states.",
     )
 
     _h2(doc, "7.1  Ingestion Schedule")
@@ -832,6 +1068,18 @@ def _ch8(doc: Document) -> None:
         "direction classification and return regression tasks. All training and promotion "
         "workflows are tracked in MLflow and gate-controlled through a human approval path.",
     )
+    _body(
+        doc,
+        "The ML operating model is governance-first. Model outputs are consumed as research evidence "
+        "alongside quality-state and risk context, not as autonomous execution triggers. This preserves "
+        "human decision authority while still enabling broad model experimentation.",
+    )
+    _body(
+        doc,
+        "Lifecycle integrity is maintained through scheduled retraining, drift surveillance, and "
+        "controlled promotion paths. The architecture assumes regime change and therefore enforces "
+        "continuous reevaluation instead of static model trust.",
+    )
 
     _h2(doc, "8.1  Model Families")
     _table(doc,
@@ -848,6 +1096,11 @@ def _ch8(doc: Document) -> None:
             ["Transformer", "market_ai/models/transformer_model.py", "Attention-based sequence model"],
             ["Stacking Ensemble", "market_ai/models/stacking_model.py", "Meta-learner combining base model outputs"],
         ],
+    )
+    _image(
+        doc,
+        "results/03_models.png",
+        "Figure 8.1 - Model registry and training orchestration controls for governed experimentation.",
     )
 
     _h2(doc, "8.2  Retraining Pipeline")
@@ -870,12 +1123,18 @@ def _ch8(doc: Document) -> None:
 
 def _ch9(doc: Document) -> None:
     _page_break(doc)
-    _h1(doc, "Chapter 9 — Enterprise Documentation")
+    _h1(doc, "Chapter 9 — Enterprise Documentation, Frontend, and Reporting")
     _body(
         doc,
         "As part of the enterprise documentation refresh completed in May 2026, all 142 markdown "
         "documents in the docs/ directory were normalised with standard enterprise metadata headers. "
         "The normalisation contract is defined in docs/ENTERPRISE_DOCUMENTATION_BASELINE.md.",
+    )
+    _body(
+        doc,
+        "Documentation is treated as an engineering control surface rather than passive reference "
+        "material. Canonical-source mapping and metadata discipline keep architecture and operations "
+        "claims synchronized with implementation and release governance.",
     )
 
     _h2(doc, "9.1  Documentation Compliance")
@@ -915,6 +1174,80 @@ def _ch9(doc: Document) -> None:
             ["Phase gate execution artifacts", "docs/phases/artifacts/*.md", "Historical"],
         ],
     )
+    _h2(doc, "9.3  Reporting Surface and Runtime Dimensions")
+    _body(
+        doc,
+        "The reporting workflow publishes daily intelligence artifacts and exposes them through "
+        "the frontend report browser. Runtime report generation is implemented in market_ai/reporting/generator.py.",
+    )
+    _body(
+        doc,
+        "Reporting surfaces compress multi-dimensional runtime state into reviewable decision support "
+        "views while preserving links to evidence, lineage, and audit context for deeper investigation.",
+    )
+    _image(
+        doc,
+        "results/07_ai_reports.png",
+        "Figure 9.1 - AI reports browser and interactive preview surface for generated daily briefings.",
+    )
+    _table(doc,
+        ["Runtime Dimension", "Short Data Included"],
+        [
+            ["Asset coverage", "Monitored asset count and latest data freshness by asset"],
+            ["Data quality", "Failed and warning counts from data_quality_checks"],
+            ["Research setups", "Active setup watchlist summary and setup status"],
+            ["Signals", "Recent BUY, SELL, HOLD, and AVOID distribution"],
+            ["Paper trading", "Open/closed trade counts, win rate, and cumulative PnL curve"],
+            ["Model drift", "Recent feature_drift_detected audit events"],
+        ],
+    )
+
+    _h2(doc, "9.4  Results PNG Evidence and Descriptions")
+    _body(
+        doc,
+        "The following appendix-style subsection consolidates the full results PNG bundle used "
+        "throughout this report for quick visual validation of core platform surfaces.",
+    )
+    _image(
+        doc,
+        "results/01_dashboard.png",
+        "Figure 9.2 - Main dashboard showing market pulse, chart workspace, and research controls.",
+    )
+    _image(
+        doc,
+        "results/02_assets.png",
+        "Figure 9.3 - Asset registry and ingestion panel for symbol onboarding and coverage checks.",
+    )
+    _image(
+        doc,
+        "results/03_models.png",
+        "Figure 9.4 - Model registry and orchestration screen for governance and lifecycle review.",
+    )
+    _image(
+        doc,
+        "results/04_automation_bots.png",
+        "Figure 9.5 - Automation and simulated bot controls with safety-guarded execution settings.",
+    )
+    _image(
+        doc,
+        "results/05_ai_alerts.png",
+        "Figure 9.6 - AI alerts ledger showing persisted signal events and alert history.",
+    )
+    _image(
+        doc,
+        "results/06_paper_trades.png",
+        "Figure 9.7 - Paper-trading surface with trade state, PnL cards, and risk controls.",
+    )
+    _image(
+        doc,
+        "results/07_ai_reports.png",
+        "Figure 9.8 - AI report browser and preview interface for historical intelligence outputs.",
+    )
+    _image(
+        doc,
+        "results/08_system.png",
+        "Figure 9.9 - System health view for service readiness, diagnostics, and safety-state visibility.",
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -928,6 +1261,12 @@ def _ch10(doc: Document) -> None:
         doc,
         "The following table records all known platform issues as of May 2026. "
         "All high-severity risks have been mitigated or resolved.",
+    )
+    _body(
+        doc,
+        "Risk classification separates architectural gaps, environment-level constraints, and expected "
+        "sandbox limitations. This improves prioritization by focusing remediation effort on impact-bearing "
+        "issues while maintaining transparency on known operational friction.",
     )
     _table(doc,
         ["Issue", "Severity", "Workaround / Mitigation", "Status"],
@@ -951,6 +1290,12 @@ def _ch10(doc: Document) -> None:
 def _ch11(doc: Document) -> None:
     _page_break(doc)
     _h1(doc, "Chapter 11 — 30 / 60 / 90 Day Recommendations")
+    _body(
+        doc,
+        "The roadmap is sequenced for safety-preserving acceleration: refresh evidence and hygiene first, "
+        "consolidate architectural and analytics maturity second, then scale automation and deployment "
+        "readiness without weakening sandbox controls.",
+    )
 
     _h2(doc, "11.1  Next 30 Days")
     for item in [
@@ -981,15 +1326,20 @@ def _ch11(doc: Document) -> None:
         "Add intraday (1 h / 4 h) data coverage where licensed data sources permit.",
     ]:
         _numbered(doc, item)
+    doc.add_paragraph()
+    end_p = doc.add_paragraph()
+    end_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = end_p.add_run("— End of Report —")
+    _font(r, BODY_PT, italic=True, color=GREY)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Chapter 12 — Metrics Appendix and Evidence Sources
+# Legacy integrated evidence section, retained only for historical generator diffs.
 # ══════════════════════════════════════════════════════════════════════════════
 
-def _ch12(doc: Document) -> None:
+def _legacy_evidence_sources(doc: Document) -> None:
     _page_break(doc)
-    _h1(doc, "Chapter 12 — Metrics Appendix and Evidence Sources")
+    _h1(doc, "Integrated Evidence Sources")
     _body(
         doc,
         "All factual claims in this report are grounded in the evidence sources listed below. "
@@ -1078,13 +1428,19 @@ def build() -> Path:
     _ch9(doc)
     _ch10(doc)
     _ch11(doc)
-    _ch12(doc)
 
     out_dir = Path(__file__).parent.parent / "reports"
     out_dir.mkdir(exist_ok=True)
     out_path = out_dir / "StockAI_Project_Report_20260519.docx"
-    doc.save(str(out_path))
-    return out_path
+    try:
+        doc.save(str(out_path))
+        return out_path
+    except PermissionError:
+        fallback = out_dir / (
+            f"StockAI_Project_Report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.docx"
+        )
+        doc.save(str(fallback))
+        return fallback
 
 
 if __name__ == "__main__":

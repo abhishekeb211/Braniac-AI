@@ -1,6 +1,7 @@
 import pytest
 from datetime import timedelta, datetime, timezone
-from jose import jwt, JWTError
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
 from fastapi import HTTPException, status
 from fastapi.security import SecurityScopes
 from unittest import mock

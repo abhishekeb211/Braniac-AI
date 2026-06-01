@@ -95,7 +95,11 @@ def _calculate_indicators(history: list[dict]) -> dict[str, list[dict]]:
     frame["sma20"] = ta.sma(frame["close"], length=20)
     frame["ema20"] = ta.ema(frame["close"], length=20)
     frame["rsi14"] = ta.rsi(frame["close"], length=14)
-    frame["vwap"] = ta.vwap(frame["high"], frame["low"], frame["close"], frame["volume"])
+    # Strip timezone before VWAP: pandas-ta uses PeriodIndex which drops tz info.
+    # Convert to tz-naive UTC explicitly to suppress the UserWarning.
+    _tz_naive = frame.copy()
+    _tz_naive.index = _tz_naive.index.tz_localize(None)
+    frame["vwap"] = ta.vwap(_tz_naive["high"], _tz_naive["low"], _tz_naive["close"], _tz_naive["volume"])
     frame["macd"] = ta.macd(frame["close"])["MACD_12_26_9"] if ta.macd(frame["close"]) is not None else None
     bbands = ta.bbands(frame["close"], length=20)
     adx = ta.adx(frame["high"], frame["low"], frame["close"])

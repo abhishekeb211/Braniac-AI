@@ -311,10 +311,11 @@ Scheduled tasks run automatically when the `celery-beat` scheduler is active:
 
 ## Safety and Compliance Guardrails
 
-- **Guarded Live-Ready Architecture**: StockAI now includes a live adapter boundary, but Phase 7 does not enable concrete Zerodha, Angel, or other broker order submission.
-- **Fail-Closed Safe Gates**: `ENABLE_REAL_MONEY_TRADING` can boot only when live trading is enabled, the kill switch is released, the environment is explicitly confirmed, and a broker adapter setting is present.
+- **Fail-Closed Broker Boundary**: A live adapter boundary exists (`market_ai/execution/broker_adapter.py`), but **no concrete broker implementation is wired**. Every order submission path returns `DisabledBrokerAdapter` unconditionally. Zerodha, Angel One, and all other brokers are intentionally disabled for MVP. Setting `ENABLE_REAL_MONEY_TRADING=true` has no effect until a concrete adapter is implemented.
+- **Fail-Closed Safe Gates**: `ENABLE_REAL_MONEY_TRADING` is guarded by kill-switch, bot-lock, and environment confirmation checks. Kill-switch and bot-lock state is currently in-process memory and must be migrated to persistent storage before multi-instance deployment.
 - **Risk-to-Reward Constraint**: For any trade candidate, if the stop loss is set to $S$ points, the expected profit target must be at least 20–30% larger than the stop loss (i.e., a reward‑to‑risk ratio of at least 1.4:1 to 1.6:1).
 - **Compliance Rules**: No full article text is stored from news sources without a documented license; only essential metadata and headlines are ingested.
+- **Known Limitations**: See [Remaining.md](Remaining.md) for a full inventory of mock data, stub implementations, incomplete features, and technical debt tracked for resolution.
 
 ---
 
@@ -357,3 +358,18 @@ python scripts/backfill_ohlcv.py --symbols US_EQ_AAPL,CRYPTO_BTC_USDT --days 90
 ```
 
 See [PROJECT_PROCESS.md](file:///d:/Stock%20Market/docs/PROJECT_PROCESS.md) for the Definition of Done, change tiers, release checklist, and rollback expectations.
+
+---
+
+## Technical Debt & Remaining Work
+
+A full audit of mock data, stub implementations, incomplete features, and doc-code mismatches is maintained in [Remaining.md](Remaining.md). Key highlights:
+
+- **Mock/Synthetic Data**: Training OHLCV is generated with seeded `np.random` — not real market data.
+- **Stub Broker Adapter**: No live broker is wired; all order paths return `DisabledBrokerAdapter`.
+- **Dev Auth Bypass**: `app_env=development` returns a hardcoded `id=1` admin user — RBAC is not testable in dev.
+- **In-Memory Safety State**: Kill-switch and bot-lock are process-local; lost on restart.
+- **Deep Learning Models**: All PyTorch models (ANN, LSTM, CNN, Transformer, CNN-LSTM) are disabled by default.
+- **Angel SmartAPI**: Hardcoded `"PLACEHOLDER_PIN"` prevents any session from being established.
+- **Paper Trading Daily P&L**: Cumulative P&L used instead of current-day P&L for drawdown checks.
+

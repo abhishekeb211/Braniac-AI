@@ -23,6 +23,28 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
+
+class ModelUnavailableError(Exception):
+    """
+    Raised when a sentiment model (FinBERT) is not available.
+
+    Callers should catch this to degrade gracefully rather than surfacing
+    an opaque empty / neutral result.
+
+    Attributes
+    ----------
+    reason:
+        Human-readable explanation (e.g. "transformers not installed").
+    data_available:
+        Always ``False`` — signals that no model output is available.
+    """
+
+    data_available: bool = False
+
+    def __init__(self, reason: str = "FinBERT model unavailable") -> None:
+        super().__init__(reason)
+        self.reason = reason
+
 # RSS headline sources per asset-type keyword
 RSS_SOURCES: dict[str, list[str]] = {
     "us":          ["https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker}&region=US&lang=en-US"],
@@ -68,14 +90,24 @@ class FinBertAnalyser:
 
         Returns
         -------
-        dict with keys: sentiment, positive, negative, neutral, headlines_analysed
+        dict with keys: sentiment, positive, negative, neutral, headlines_analysed,
+        model, data_available
+
+        Raises
+        ------
+        ModelUnavailableError
+            When the FinBERT pipeline could not be loaded (transformers not
+            installed). Callers should catch this to degrade gracefully.
         """
         if not headlines:
             return _neutral_result(0, None)
 
         self._load()
         if self._pipeline == "unavailable":
-            return _neutral_result(len(headlines), None)
+            raise ModelUnavailableError(
+                "FinBERT unavailable: transformers/torch not installed. "
+                "Install requirements-dl.txt or catch ModelUnavailableError to degrade gracefully."
+            )
 
         # Allow passing list of dicts (with metadata) or strings
         texts = [h.get("title", "") if isinstance(h, dict) else h for h in headlines]
@@ -144,6 +176,7 @@ class FinBertAnalyser:
             "neutral":  avg["neutral"],
             "headlines_analysed": valid,
             "model": _MODEL_NAME,
+            "data_available": True,
             "articles": individual_results
         }
         
@@ -295,6 +328,7 @@ def _neutral_result(n: int, individual_results: list = None) -> dict:
         "neutral": 1.0,
         "headlines_analysed": n,
         "model": "stub",
+        "data_available": False,
         "articles": individual_results or []
     }
 

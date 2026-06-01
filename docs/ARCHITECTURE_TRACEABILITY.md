@@ -1,7 +1,7 @@
 # StockAI Architecture Traceability Matrix
 
 Status: documentation and implementation traceability package  
-Last validated from repository inspection: 2026-05-16
+Last validated from repository inspection: 2026-05-20
 
 ## Source Inventory
 
@@ -11,7 +11,7 @@ Documentation inputs reviewed for this package:
 - Project process and operations: `docs/PROJECT_PROCESS.md`, `docs/MAINTENANCE_MANUAL.md`, `docs/PLATFORM_AUDIT_LOG.md`
 - Main spec and roadmap: `docs/FULL_TRADING_PLATFORM_SPECIFICATION.md`, `docs/TODO_CHECKLIST.md`
 - Feature docs: `docs/features/01_INFRASTRUCTURE.md` through `docs/features/25_TRAINING_CACHE.md`
-- Phase docs: `docs/phases/phase_01...md` through `docs/phases/phase_46...md`
+- Phase docs: `docs/phases/phase_01...md` through `docs/phases/phase_50...md` (including Phase 47 multi-source expansion, Phase 48 storage tier, Phase 49 TA and backtesting expansion, Phase 50 ML patterns and visualization)
 - Verification docs: `docs/ml_model_verification_plan.md`, `docs/pattern_recognition_verification_plan.md`, `docs/FRONTEND_E2E_TEST_LOG.md`
 - Technical references: `docs/stage_10_13_reference.md`, `docs/stage_14_reference.md`
 - Existing architecture images: `architecture_diagram.png`, `architecture 2.png`
@@ -70,6 +70,11 @@ Implementation inputs reviewed:
 | Monitoring | `services/api/main.py`, `monitoring/prometheus.yml`, Grafana provisioning | Monitoring flow |
 | Backup/restore | `scripts/db_backup.py`, `scripts/db_restore.py`, maintenance docs | Monitoring, backup, and DR flow |
 | Offline training cache | `stockai_training.db`, training store/audit/repair scripts | Data storage and ML training flow |
+| Optional storage adapters | `market_ai/storage/adapters/*` | Data storage design — optional DuckDB and Parquet backends |
+| TA engine plugin registry | `market_ai/ta/*` | Indicators/features flow — optional TA-Lib, pandas_ta, pandas_ta_classic adapters |
+| Forecasting and feature adapters | `market_ai/forecasting/adapters/*` | ML training flow — optional statsmodels, prophet, and tsfresh adapters |
+| ML research profile adapters | `market_ai/research/adapters/*` | ML training and governance flow — optional mlfinlab and pycaret experiments |
+| Visualization backend adapters | `market_ai/visualization/adapters/*` | Frontend/report compatibility — optional plotly, bokeh, dash, streamlit, and panel backends |
 | Tests and quality gate | `tests/*`, `scripts/project_health.py`, `docs/PROJECT_PROCESS.md` | Local quality gate section |
 
 ## Known Documentation Mismatches and Gaps
@@ -81,6 +86,7 @@ Implementation inputs reviewed:
 | Full trading terminal scope | Future spec includes options chain, market depth, OI analytics, mobile, desktop, community, and multi-device sync | Listed as future target outside current implementation |
 | Observability maturity | Prometheus, Grafana, and deep health exist; production SLOs/alerts are not fully specified | Documented as basic operational monitoring |
 | Runtime validation | Static code/config/docs were validated; no full Docker smoke test was required to resolve contradictions | Recorded as static validation depth |
+| Optional backend execution | Forecasting, research, and visualization adapter layers are implemented and contract-tested, but optional dependencies are not installed in the base environment | Documented as fail-closed capability with dependency-gated activation |
 
 ## Diagrams
 

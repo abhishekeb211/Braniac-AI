@@ -13,11 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from market_ai.db.session import get_db
-from market_ai.db.models import Asset, User, AuditLog
-from market_ai.security.auth import require_admin_user
+from market_ai.db.models import Asset, User, AuditLog, BacktestRun
+from market_ai.security.auth import get_current_user, require_admin_user
 from market_ai.data.assets.asset_resolver import resolve_to_record, AssetNotFoundError
 from market_ai.features.feature_builder import FeatureBuilder
 from market_ai.backtesting.walk_forward import WalkForwardBacktest
+from market_ai.backtesting.comparison import compare_runs
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -120,8 +121,73 @@ async def run_backtest(
         await db.commit()
         
         return response
+
     except HTTPException as exc:
         raise exc
     except Exception as exc:
         logger.exception("Unhandled error in backtest route: %s", exc)
         raise HTTPException(status_code=500, detail=f"Unhandled error: {exc}")
+
+
+@router.get("/compare")
+async def compare_backtest_runs(
+    ids: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Compare multiple saved backtest runs side-by-side.
+
+    **ids** — comma-separated list of BacktestRun IDs, e.g. `ids=1,2,3`
+
+    Returns a comparison table (one row per metric) and a ranked list of runs
+    where rank 1 is the overall best performer.
+    """
+    try:
+        raw_ids = [s.strip() for s in ids.split(",") if s.strip()]
+        if not raw_ids:
+            raise HTTPException(status_code=422, detail="At least one run id required.")
+        try:
+            run_ids = [int(i) for i in raw_ids]
+        except ValueError:
+            raise HTTPException(status_code=422, detail="ids must be integers, e.g. ids=1,2,3")
+        if len(run_ids) > 10:
+            raise HTTPException(status_code=422, detail="Maximum 10 runs may be compared at once.")
+
+        result = await db.execute(
+            select(BacktestRun).where(BacktestRun.id.in_(run_ids))
+        )
+        runs = result.scalars().all()
+
+        missing = set(run_ids) - {r.id for r in runs}
+        if missing:
+            raise HTTPException(
+                status_code=404,
+                detail=f"BacktestRun(s) not found: {sorted(missing)}",
+            )
+
+        comparison = compare_runs(list(runs))
+
+        return {
+            "run_count": len(comparison.runs),
+            "best_run_id": comparison.best_run_id,
+            "ranked_runs": [
+                {
+                    "rank": s.rank,
+                    "run_id": s.run_id,
+                    "symbol": s.symbol,
+                    "template": s.template_name,
+                    "status": s.status,
+                    "metrics": s.metrics,
+                }
+                for s in comparison.runs
+            ],
+            "comparison_table": comparison.comparison_table,
+            "metric_rankings": comparison.metric_rankings,
+        }
+
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Unhandled error in compare endpoint: %s", exc)
+        raise HTTPException(status_code=500, detail=str(exc))

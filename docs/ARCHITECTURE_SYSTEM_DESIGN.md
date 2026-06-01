@@ -1,7 +1,7 @@
 # StockAI Architecture and System Design
 
 Status: current-state architecture package  
-Last validated from repository inspection: 2026-05-16
+Last validated from repository inspection: 2026-05-20
 Primary source of truth: code, configuration, database models, migrations, tests, and then documentation
 Owner: platform engineering
 Audience: engineering, architecture, and operations teams
@@ -77,9 +77,14 @@ FastAPI is assembled in `services/api/main.py`. It adds CORS, gzip, request logg
 | Signals | `market_ai/signals/*` | Weighted scoring, rejection rules, signal contract normalization, explainable evidence builder |
 | Agents | `market_ai/agents/*` | Decision agent, market context agent, LangGraph-style orchestration stubs |
 | Models | `market_ai/models/*` | LGBM, CatBoost, XGBoost, random forest, ANN, CNN/LSTM variants, transformers, stacking |
+| Forecasting and feature extraction | `market_ai/forecasting/adapters/*` | Fail-closed adapter registries for `statsmodels`, `prophet`, and `tsfresh`; opt-in forecasting and automated feature extraction |
+| ML research profile | `market_ai/research/adapters/*` | Fail-closed experiment adapters for `mlfinlab` and `pycaret`; optional research acceleration without altering default model pipelines |
 | Automation | `market_ai/automation/*` | Rules, DCA/grid/signal bot engine, safety-checked simulated execution |
 | Reporting and notifications | `market_ai/reporting/*`, `market_ai/reports/*`, `market_ai/notifications/*` | Daily reports, HTML/JSON/Markdown artifacts, Telegram/webhook dispatch |
 | Monitoring | `market_ai/monitoring/*`, `services/api/main.py` | Drift checks, Prometheus counters/histograms, deep health checks |
+| TA engine plugin registry | `market_ai/ta/*` | Priority-ordered adapter registry for TA-Lib, pandas_ta, pandas_ta_classic; fail-closed optional engine selection; default pipeline uses pandas_ta_classic directly |
+| Optional storage adapters | `market_ai/storage/adapters/*` | Fail-closed DuckDB and Parquet backends for offline analytical snapshots and batch exports; availability gated via importlib.util.find_spec |
+| Visualization backend adapters | `market_ai/visualization/adapters/*` | Fail-closed chart/backend registry for Plotly, Bokeh, Dash, Streamlit, and Panel; default frontend remains unchanged |
 
 Diagram source: `docs/diagrams/module_map.mmd`.
 
@@ -90,6 +95,10 @@ The canonical online store is PostgreSQL plus TimescaleDB. The ORM model list in
 `users`, `assets`, `ohlcv_bars`, `data_source_audit`, `features`, `predictions`, `signals`, `model_registry`, `data_quality_checks`, `corporate_actions`, `technical_indicators`, `pattern_events`, `trading_setups`, `backtest_runs`, `backtest_trades`, `news_events`, `company_sources`, `event_impacts`, `chart_annotations`, `reports`, `audit_logs`, `human_approvals`, `automation_rules`, `bots`, `bot_logs`, and `paper_trades`.
 
 Timescale hypertables are created by migrations for `ohlcv_bars`, `technical_indicators`, and `pattern_events`. MinIO stores generated report artifacts, backup payloads, and MLflow artifacts. Redis stores Celery queue state and selected task telemetry. `stockai_training.db` is a local SQLite offline training cache managed by `market_ai/data/training_store.py`, `scripts/download_training_data.py`, `scripts/audit_training_cache.py`, and `scripts/repair_training_cache.py`.
+
+An optional storage adapter layer (`market_ai/storage/adapters/`) provides fail-closed DuckDB and Parquet backends for offline analytical snapshots and batch exports. Adapters gate availability via `importlib.util.find_spec` and raise `RuntimeError` when dependencies are absent, keeping the default training-cache paths unchanged. The audit CLI (`scripts/audit_training_cache.py`) exposes these via `--snapshot-backend none|parquet|duckdb`.
+
+Phase 50 adds three more optional adapter families that are intentionally decoupled from the default runtime path: forecasting and feature extraction (`market_ai/forecasting/adapters/`), ML research (`market_ai/research/adapters/`), and visualization backends (`market_ai/visualization/adapters/`). These packages expose registries and fail-closed adapters for `statsmodels`, `prophet`, `tsfresh`, `mlfinlab`, `pycaret`, `plotly`, `bokeh`, `dash`, `streamlit`, and `panel`, but none are wired into the default frontend or model execution path unless the dependency is installed and the caller opts in.
 
 Diagram source: `docs/diagrams/data_storage_map.mmd`.
 
@@ -124,6 +133,8 @@ The platform coordinates end-to-end data processing through a single unified pip
 The dashboard is a static Nginx-served vanilla JS/CSS app. `services/frontend/index.html` defines views for dashboard, asset registry, models, automation, alerts, paper trades, system/governance, reports, and index constituents. `services/frontend/app.js` uses `API_BASE = "/api/v1"`, integrates Lightweight Charts, handles symbol search and command palette behavior, calls reasoning/model/report/ingest endpoints, and renders paper-trade/automation/system views.
 
 The frontend Nginx config serves static assets and reverse-proxies `/api/` to the FastAPI service on the Docker network.
+
+Optional visualization adapters introduced in Phase 50 do not replace the existing frontend. They provide an abstraction for future report rendering and alternate research/dashboard surfaces while preserving the current Nginx-served vanilla JS dashboard as the default user interface.
 
 ## Security, Governance, and Operations
 

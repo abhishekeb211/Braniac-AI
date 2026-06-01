@@ -9,6 +9,7 @@ Set in .env:
   ANGEL_CLIENT_ID=
   ANGEL_API_KEY=
   ANGEL_TOTP_SECRET=
+  ANGEL_MPIN=
 
 If credentials are not set, all methods return empty results with a warning.
 """
@@ -37,6 +38,7 @@ class AngelSmartAPIClient:
             settings.angel_client_id
             and settings.angel_api_key
             and settings.angel_totp_secret
+            and settings.angel_mpin
         )
         if not self._available:
             logger.info("Angel One SmartAPI credentials not configured — client disabled.")
@@ -73,7 +75,7 @@ class AngelSmartAPIClient:
 
             obj = SmartConnect(api_key=settings.angel_api_key)
             totp = pyotp.TOTP(settings.angel_totp_secret).now()
-            obj.generateSession(settings.angel_client_id, "PLACEHOLDER_PIN", totp)
+            obj.generateSession(settings.angel_client_id, settings.angel_mpin, totp)
 
             params = {
                 "exchange": exchange,

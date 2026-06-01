@@ -1,7 +1,7 @@
 # StockAI Enterprise Documentation Baseline
 
 Status: active
-Version: 2026.05.19-w1
+Version: 2026.06.01-w3
 Owner: platform engineering
 Scope: all documentation under `docs/` and root governance docs
 
@@ -35,6 +35,7 @@ Each document should also follow these content requirements:
 - Code-level gate truth: `scripts/project_health.py`
 - Safety gate truth: `config/settings.py`
 - Feature reference inventory: `docs/features/FEATURE_INDEX.md`
+- **Technical debt & remaining work: `Remaining.md` (root)**
 
 ## Document Classifications
 
@@ -66,8 +67,18 @@ Recommended mapping:
 4. Remaining next step: refresh runtime audit metrics with a new full gate run.
 5. Remaining next step: add docs consistency automation (staleness + required metadata checks).
 
+## Wave 3 — Codebase Audit (2026-06-01)
+
+1. Full codebase audit performed — identified mock data, stubs, incomplete features, and doc-code mismatches.
+2. `Remaining.md` created at repository root as the canonical technical-debt tracking document.
+3. `docs/TODO_CHECKLIST.md` updated with Section 25 (Technical Debt & Remaining Work).
+4. `README.md` updated to accurately describe broker adapter state (fail-closed stub, not live-ready).
+5. Known gaps documented: dev auth bypass, synthetic training data, in-memory safety state, disabled ML models.
+6. Next step: execute Immediate action plan items from `Remaining.md §10`.
+
 ## Review Cadence
 
 - Weekly: update audit and project report freshness
 - Monthly: full docs consistency review
 - Release events: mandatory update of affected active docs
+

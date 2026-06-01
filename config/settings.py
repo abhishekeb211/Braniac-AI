@@ -3,7 +3,11 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal, Set
 
-from pydantic import Field, field_validator
+import logging as _logging
+
+from pydantic import Field, field_validator, model_validator
+
+_logger = _logging.getLogger(__name__)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -80,6 +84,7 @@ class Settings(BaseSettings):
     angel_client_id: str = ""
     angel_api_key: str = ""
     angel_totp_secret: str = ""
+    angel_mpin: str = ""  # Trading MPIN required for session auth
 
     # Zerodha Kite Connect (optional, paid)
     zerodha_api_key: str = ""
@@ -110,7 +115,7 @@ class Settings(BaseSettings):
     live_broker_adapter: str = "none"
 
     # Security
-    secret_key: str = "super_secret_dev_key_for_jwt"
+    secret_key: str = ""  # Must be set via SECRET_KEY env var; required in production
     access_token_expire_minutes: int = 60
     backup_encryption_key: str = ""
     news_domain_allowlist_raw: str = Field(
@@ -125,6 +130,7 @@ class Settings(BaseSettings):
     # Data governance
     data_license_mode: DataLicenseMode = "internal"
     market_calendar_timezone: str = "Asia/Kolkata"
+    use_synthetic_data: bool = False  # Enable only in CI/test — never in production
 
     @field_validator("enable_real_money_trading", mode="before")
     @classmethod
@@ -137,6 +143,25 @@ class Settings(BaseSettings):
     def block_auto_order(cls, v: bool) -> bool:
         """Parse the auto-order flag; runtime validation enforces the guard set."""
         return str(v).lower() in ("true", "1", "yes")
+
+    @model_validator(mode="after")
+    def validate_secret_key(self) -> "Settings":
+        _KNOWN_WEAK = "super_secret_dev_key_for_jwt"
+        _DEV_FALLBACK = "dev-only-insecure-key-change-before-any-deployment"
+        if not self.secret_key or self.secret_key == _KNOWN_WEAK:
+            if self.app_env == "production":
+                raise ValueError(
+                    "SECRET_KEY must be explicitly set in production environments. "
+                    "Generate a secure key with: python -c \"import secrets; print(secrets.token_hex(32))\""
+                )
+            _logger.warning(
+                "SECRET_KEY is not set or uses the insecure default — JWT signing is unsafe. "
+                "Set SECRET_KEY in your .env file before deploying to production."
+            )
+            # PyJWT rejects empty keys; use a non-empty dev fallback so JWT ops don't crash.
+            if not self.secret_key:
+                self.secret_key = _DEV_FALLBACK
+        return self
 
     @property
     def news_domain_allowlist(self) -> Set[str]:

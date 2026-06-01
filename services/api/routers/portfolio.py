@@ -5,17 +5,18 @@ Portfolio and Watchlist router.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import desc, delete, select
 
 from market_ai.db.session import get_db
 from market_ai.data.assets.asset_resolver import AssetNotFoundError, resolve_to_record
-from market_ai.db.models import Asset, AuditLog, OhlcvBar, OrderExecution, OrderTicket, Prediction, User, Watchlist, WatchlistItem
+from market_ai.db.models import Asset, AuditLog, OhlcvBar, OrderExecution, OrderTicket, PaperTrade, Prediction, User, Watchlist, WatchlistItem
+from market_ai.portfolio.analytics import compute_analytics
 from market_ai.portfolio.position_ledger import load_position_snapshots
 from market_ai.security.auth import get_current_user
 
@@ -834,3 +835,67 @@ async def convert_position_product_type(
     )
     await db.commit()
     return {"status": "converted", "symbol": symbol, "product_type": payload.product_type}
+
+
+# ---------------------------------------------------------------------------
+# Portfolio analytics
+# ---------------------------------------------------------------------------
+
+class AnalyticsResponse(BaseModel):
+    trade_count: int
+    win_count: int
+    loss_count: int
+    win_rate: float
+    avg_win_pnl: float
+    avg_loss_pnl: float
+    profit_factor: float
+    total_pnl: float
+    max_drawdown: float
+    sharpe_ratio: float | None
+    sortino_ratio: float | None
+    days_covered: int
+    period_days: int
+
+
+@router.get("/analytics", response_model=AnalyticsResponse)
+async def portfolio_analytics(
+    days: int = Query(30, ge=1, le=365, description="Look-back window in calendar days"),
+    bot_id: Optional[int] = Query(None, description="Filter to a specific bot (omit for all)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Compute portfolio analytics (Sharpe, Sortino, max-drawdown, win-rate, profit
+    factor) over the specified look-back window from closed paper trades.
+    """
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    q = select(PaperTrade).where(
+        PaperTrade.status == "CLOSED",
+        PaperTrade.closed_at >= since,
+    )
+    if bot_id is not None:
+        q = q.where(PaperTrade.bot_id == bot_id)
+    q = q.order_by(PaperTrade.closed_at)
+
+    rows = (await db.execute(q)).scalars().all()
+    pnl_values = [float(t.points_pnl) for t in rows]
+
+    result = compute_analytics(pnl_values)
+    result.days_covered = days
+
+    return AnalyticsResponse(
+        trade_count=result.trade_count,
+        win_count=result.win_count,
+        loss_count=result.loss_count,
+        win_rate=round(result.win_rate, 4),
+        avg_win_pnl=round(result.avg_win_pnl, 4),
+        avg_loss_pnl=round(result.avg_loss_pnl, 4),
+        profit_factor=round(result.profit_factor, 4),
+        total_pnl=round(result.total_pnl, 4),
+        max_drawdown=round(result.max_drawdown, 4),
+        sharpe_ratio=result.sharpe_ratio,
+        sortino_ratio=result.sortino_ratio,
+        days_covered=days,
+        period_days=days,
+    )
