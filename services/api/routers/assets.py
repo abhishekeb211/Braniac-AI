@@ -9,8 +9,9 @@ GET  /api/v1/assets/{internal_symbol}
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any, Literal, Optional
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -76,6 +77,66 @@ class AssetResponse(BaseModel):
 
 def _safe_float(value: Any) -> Optional[float]:
     return float(value) if value is not None else None
+
+
+def _next_chart_time(time_value: str, interval: str) -> str:
+    current = datetime.fromisoformat(time_value.replace("Z", "+00:00"))
+    if interval.endswith("m"):
+        next_time = current + timedelta(minutes=int(interval[:-1]))
+        return next_time.isoformat()
+    if interval.endswith("h"):
+        next_time = current + timedelta(hours=int(interval[:-1]))
+        return next_time.isoformat()
+    if interval == "1w":
+        return (current + timedelta(days=7)).date().isoformat()
+    if interval == "1M":
+        month = current.month + 1
+        year = current.year + (month - 1) // 12
+        month = ((month - 1) % 12) + 1
+        day = min(current.day, 28)
+        return date(year, month, day).isoformat()
+    return (current + timedelta(days=1)).date().isoformat()
+
+
+def build_projection_from_ohlcv(ohlcv: list[dict[str, Any]], interval: str, horizon: int = 1) -> Optional[dict[str, Any]]:
+    if len(ohlcv) < 2:
+        return None
+
+    closes = [float(bar["close"]) for bar in ohlcv if bar.get("close") is not None]
+    if len(closes) < 2 or closes[-1] <= 0:
+        return None
+
+    lookback = min(20, len(closes) - 1)
+    recent_returns = [
+        (closes[idx] - closes[idx - 1]) / closes[idx - 1]
+        for idx in range(len(closes) - lookback, len(closes))
+        if closes[idx - 1] > 0
+    ]
+    if not recent_returns:
+        return None
+
+    drift = sum(recent_returns) / len(recent_returns)
+    volatility = math.sqrt(sum((ret - drift) ** 2 for ret in recent_returns) / len(recent_returns))
+    capped_return = max(min(drift * horizon, 0.08), -0.08)
+    last_close = closes[-1]
+    target = last_close * (1 + capped_return)
+    band = max(last_close * volatility * math.sqrt(horizon), last_close * 0.002)
+    direction_prob = 0.5 + max(min(capped_return / max(volatility, 0.005), 0.45), -0.45)
+    confidence = min(0.85, max(0.25, abs(direction_prob - 0.5) * 1.6 + min(len(recent_returns), 20) / 80))
+
+    return {
+        "model_name": "baseline_momentum_projection",
+        "source": "recent_ohlcv_fallback",
+        "horizon_bars": horizon,
+        "time": _next_chart_time(str(ohlcv[-1]["time"]), interval),
+        "last_close": round(last_close, 6),
+        "target_price": round(target, 6),
+        "predicted_return": capped_return,
+        "direction_prob": round(direction_prob, 4),
+        "confidence": round(confidence, 4),
+        "upper_target": round(target + band, 6),
+        "lower_target": round(target - band, 6),
+    }
 
 
 @router.post("/register", response_model=AssetResponse, status_code=201)
@@ -614,6 +675,7 @@ async def get_asset_details(
         "ohlcv": formatted_ohlcv,
         "indicators": indicators,
         "setup": formatted_setup,
+        "projection": build_projection_from_ohlcv(formatted_ohlcv, interval),
         "news": formatted_news,
     }
 

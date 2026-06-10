@@ -30,6 +30,17 @@ class AlertItem(BaseModel):
     status: str
     created_at: str
 
+
+def _normalize_alert_type(alert_type: str) -> str:
+    normalized = alert_type.lower()
+    if normalized == "buy":
+        return "price_above"
+    if normalized == "sell":
+        return "price_below"
+    if normalized in {"price_above", "price_below"}:
+        return normalized
+    raise HTTPException(status_code=422, detail="alert_type must be price_above, price_below, BUY, or SELL.")
+
 @router.post("/add", response_model=AlertItem)
 async def add_alert(payload: AlertCreate, db: AsyncSession = Depends(get_db)):
     try:
@@ -40,10 +51,12 @@ async def add_alert(payload: AlertCreate, db: AsyncSession = Depends(get_db)):
     asset = (await db.execute(select(Asset).where(Asset.internal_symbol == record["internal_symbol"]))).scalar_one_or_none()
     if asset is None:
         raise HTTPException(status_code=404, detail=f"Asset '{record['internal_symbol']}' not found.")
-        
+
+    trigger_type = _normalize_alert_type(payload.alert_type)
     rule = AutomationRule(
+        name=f"{record['internal_symbol']} {trigger_type} {payload.price}",
         asset_id=asset.id,
-        trigger_type=payload.alert_type,
+        trigger_type=trigger_type,
         trigger_config={"price": payload.price},
         action_type="alert",
         action_config={"description": payload.description},
@@ -95,4 +108,3 @@ async def delete_alert_record(id: int = Path(...), db: AsyncSession = Depends(ge
     await db.delete(rule)
     await db.commit()
     return {"status": "success", "detail": f"Alert {id} deleted"}
-

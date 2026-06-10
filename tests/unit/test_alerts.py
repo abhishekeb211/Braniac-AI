@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from services.worker.tasks.alerts import _async_evaluate_alerts
 from market_ai.db.models import AutomationRule, Asset, OhlcvBar
+from services.api.routers.alerts import AlertCreate, add_alert
 
 @pytest.mark.asyncio
 async def test_evaluate_alerts_no_rules():
@@ -58,3 +59,28 @@ async def test_evaluate_alerts_trigger_price_above():
         # Verify rule was deactivated
         assert mock_rule.is_active is False
         mock_db.commit.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_add_alert_populates_required_automation_rule_fields():
+    mock_db = mock.AsyncMock(spec=AsyncSession)
+    mock_asset = Asset(id=42, internal_symbol="US_EQ_AAPL", display_symbol="AAPL", asset_type="equity_us")
+    mock_result = mock.MagicMock()
+    mock_result.scalar_one_or_none.return_value = mock_asset
+    mock_db.execute.return_value = mock_result
+
+    async def refresh(rule):
+        rule.id = 7
+        rule.created_at = datetime(2026, 6, 10, tzinfo=timezone.utc)
+
+    mock_db.refresh.side_effect = refresh
+
+    payload = AlertCreate(symbol="US_EQ_AAPL", alert_type="BUY", price=180.0, description="Breakout alert")
+
+    item = await add_alert(payload=payload, db=mock_db)
+    rule = mock_db.add.call_args.args[0]
+
+    assert item.id == 7
+    assert rule.name == "US_EQ_AAPL price_above 180.0"
+    assert rule.trigger_type == "price_above"
+    assert rule.action_type == "alert"
