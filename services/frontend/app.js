@@ -23,6 +23,7 @@ const State = {
     healthState: { postgres: true, redis: true, minio: true },
     detectedPatterns: [],
     customPatternSeries: [],
+    projectionSeries: null,
     userDrawings: [],
     drawingMode: false,
     drawStartPoint: null,
@@ -1274,6 +1275,7 @@ async function fetchChartData(symbol) {
         const ohlcv = data.ohlcv || [];
         const indicators = data.indicators || {};
         const setup = data.setup;
+        const projection = data.projection;
         const news = data.news || [];
         
         // Remove any previous empty state overlay
@@ -1299,6 +1301,14 @@ async function fetchChartData(symbol) {
             if (State.bbUpperSeries) State.bbUpperSeries.setData([]);
             if (State.bbLowerSeries) State.bbLowerSeries.setData([]);
             if (State.rsiSeries) State.rsiSeries.setData([]);
+            if (State.priceLines) {
+                State.priceLines.forEach(line => State.candleSeries.removePriceLine(line));
+                State.priceLines = [];
+            }
+            if (State.projectionSeries) {
+                try { State.chart.removeSeries(State.projectionSeries); } catch(e) {}
+                State.projectionSeries = null;
+            }
 
             // Show empty state overlay
             const container = Elements.priceChartContainer;
@@ -1374,6 +1384,10 @@ async function fetchChartData(symbol) {
             State.priceLines.forEach(line => State.candleSeries.removePriceLine(line));
         }
         State.priceLines = [];
+        if (State.projectionSeries) {
+            try { State.chart.removeSeries(State.projectionSeries); } catch(e) {}
+            State.projectionSeries = null;
+        }
 
         // Render Setup Levels
         if (setup) {
@@ -1414,6 +1428,32 @@ async function fetchChartData(symbol) {
             updateSetupUI(setup);
         }
 
+        if (projection && projection.target_price && ohlcv.length > 0) {
+            const isUpside = projection.target_price >= projection.last_close;
+            const projectionColor = isUpside ? '#22c55e' : '#f43f5e';
+            const targetLine = State.candleSeries.createPriceLine({
+                price: projection.target_price,
+                color: projectionColor,
+                lineWidth: 2,
+                lineStyle: 2,
+                axisLabelVisible: true,
+                title: `Projection ${projection.confidence ? Math.round(projection.confidence * 100) : 0}%`
+            });
+            State.priceLines.push(targetLine);
+
+            const lastBar = ohlcv[ohlcv.length - 1];
+            State.projectionSeries = State.chart.addLineSeries({
+                color: projectionColor,
+                lineWidth: 2,
+                lineStyle: 2,
+                title: 'Projected Target'
+            });
+            State.projectionSeries.setData([
+                { time: lastBar.time, value: projection.last_close || lastBar.close },
+                { time: projection.time, value: projection.target_price }
+            ]);
+        }
+
         // Render News and Patterns Timeline Markers
         const markers = [];
 
@@ -1452,6 +1492,15 @@ async function fetchChartData(symbol) {
                 });
             }
         });
+        if (projection && projection.time && projection.target_price) {
+            markers.push({
+                time: projection.time,
+                position: projection.target_price >= projection.last_close ? 'aboveBar' : 'belowBar',
+                color: projection.target_price >= projection.last_close ? '#22c55e' : '#f43f5e',
+                shape: projection.target_price >= projection.last_close ? 'arrowUp' : 'arrowDown',
+                text: `TARGET ${projection.target_price.toFixed(2)}`
+            });
+        }
 
         // ==========================================================================
         // 🔮 PROGRAMMATIC PATTERNS GEOMETRIC TRACING ADAPTERS

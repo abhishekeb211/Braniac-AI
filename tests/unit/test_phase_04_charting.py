@@ -15,6 +15,7 @@ from services.api.routers.charts import (
     get_current_chart_layout,
     save_chart_layout,
 )
+from services.api.routers.assets import build_projection_from_ohlcv
 
 
 def _mock_bar(ts: datetime, close: str, high: str, low: str, volume: str):
@@ -73,6 +74,22 @@ async def test_chart_workspace_returns_history_and_indicator_contract():
     assert workspace["default_chart_timeframe"] == "1d"
     assert workspace["theme"] == "dark"
     assert "sma20" in workspace["indicators"]
+
+
+def test_baseline_projection_returns_future_target_from_ohlcv():
+    ohlcv = [
+        {"time": "2026-05-01", "open": 100.0, "high": 102.0, "low": 99.0, "close": 100.0, "value": 1000.0},
+        {"time": "2026-05-02", "open": 100.0, "high": 104.0, "low": 99.0, "close": 102.0, "value": 1200.0},
+        {"time": "2026-05-03", "open": 102.0, "high": 106.0, "low": 101.0, "close": 105.0, "value": 1300.0},
+    ]
+
+    projection = build_projection_from_ohlcv(ohlcv, interval="1d")
+
+    assert projection is not None
+    assert projection["time"] == "2026-05-04"
+    assert projection["target_price"] > projection["last_close"]
+    assert 0.0 <= projection["confidence"] <= 1.0
+    assert projection["source"] == "recent_ohlcv_fallback"
 
 
 @pytest.mark.asyncio
